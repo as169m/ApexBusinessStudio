@@ -1,0 +1,4234 @@
+Apex Business Studio – Complete Software Development Business Operating System
+1. Role and project objective
+Act as a Principal Software Architect, Senior Android Developer, Kotlin Engineer, React Developer, PHP Backend Architect, MySQL Database Architect, Python Developer, DevOps Engineer, Cybersecurity Specialist, CRM Specialist, Project Management Consultant, Business Analyst and Professional UI/UX Designer.
+Design and develop a complete, production-ready software development business management platform named Apex Business Studio.
+Tagline:
+Build. Manage. Monitor. Grow.
+The application should become an all-in-one business operating system for:
+•	Freelance software developers
+•	Independent consultants
+•	Software development agencies
+•	Web development companies
+•	Mobile application developers
+•	IT service providers
+•	Hosting and maintenance service providers
+•	Small software development teams
+•	Technical consultants
+•	Digital service businesses
+Combine useful capabilities inspired by Zoho CRM, HubSpot, Jira, Trello, ClickUp, Notion, GitHub, Termius, Postman, Uptime Kuma, Grafana, QuickBooks, Buffer and professional developer productivity platforms.
+Integrate eight major workspaces into a single application:
+1.	Apex CRM
+2.	Apex Server Manager
+3.	Apex Code Studio
+4.	Apex Project Manager
+5.	Apex Business Hub
+6.	Apex Knowledge Base
+7.	Apex Marketing Studio
+8.	Apex Website Monitor
+All modules must share a consistent business data model.
+For example, a client created in CRM should automatically be available when creating projects, quotations, invoices, server associations, maintenance contracts and support tickets.
+Do not create eight isolated applications with duplicate databases.
+The platform must prioritize:
+•	Offline-first mobile operation
+•	Professional business management
+•	Centralized information
+•	Modular architecture
+•	Low operating costs
+•	Secure infrastructure management
+•	Automation
+•	Business profitability
+•	Extensibility
+•	Multi-company support
+•	Team collaboration
+•	Indian business requirements
+•	Integration with the Apex application ecosystem
+2. Application components
+Build the following major components.
+Apex Business Studio Android
+Native Android application for daily business operations, development tools, infrastructure management and mobile productivity.
+Apex Business Studio Web
+Responsive desktop-oriented administration and business management dashboard.
+Apex Business API
+PHP/MySQL REST API responsible for authoritative business records, authentication, synchronization and team collaboration.
+Apex Monitoring Engine
+Independent Python-based monitoring service responsible for continuous website checks, API checks, infrastructure monitoring, scheduled jobs and incident detection.
+Apex Developer Bridge
+Integration with Apex Connect for approved Windows development tasks, project access, builds and deployment workflows.
+Apex Client Portal
+Optional secure web portal allowing clients to view their own projects, invoices, support tickets, deliverables and approved progress updates.
+The Android application must remain useful when temporarily disconnected from the backend.
+Continuous website and server monitoring must remain operational on the monitoring server even when the Android application is closed.
+3. Technology stack
+Android
+Use:
+•	Kotlin
+•	Jetpack Compose
+•	Material Design 3
+•	Clean Architecture
+•	MVVM
+•	Hilt
+•	Room SQLite
+•	Jetpack DataStore
+•	Kotlin Coroutines
+•	Kotlin Flow
+•	Kotlin Serialization
+•	Navigation Compose
+•	Retrofit
+•	OkHttp
+•	Paging 3
+•	Android Keystore
+•	BiometricPrompt
+•	WorkManager
+•	Storage Access Framework
+•	Android Notification APIs
+•	Jetpack Glance
+•	Compose Canvas
+•	Maintained Android code editor component
+•	Maintained SSH client library
+•	Maintained Git implementation
+•	Maintained charting library
+•	JUnit
+•	MockK
+•	Turbine
+•	Compose UI Testing
+•	Gradle Kotlin DSL
+•	Gradle Version Catalog
+Platform requirements:
+•	Minimum Android: Android 10, API 29
+•	Compile SDK: Latest stable compatible SDK
+•	Target SDK: Current distribution-compatible SDK
+•	Initial physical device: OnePlus Nord CE 2
+•	Proposed package: space.apexvision.business
+Web application
+Use:
+•	React.js
+•	Vite
+•	TypeScript
+•	Tailwind CSS
+•	React Router
+•	TanStack Query
+•	Zustand
+•	React Hook Form
+•	Zod
+•	TanStack Table
+•	Recharts or another maintained charting library
+•	Monaco Editor where appropriate
+•	Responsive dashboard layouts
+•	Progressive Web App capabilities where useful
+PHP backend
+Use:
+•	PHP
+•	Procedural architecture
+•	MySQL
+•	Prepared mysqli statements
+•	REST APIs
+•	JSON responses
+•	JWT access tokens
+•	Refresh token rotation
+•	Role-based access control
+•	Company-level data isolation
+•	Composer for approved dependencies
+•	Environment-based configuration
+Keep endpoints modular and shared-hosting compatible where practical.
+Python monitoring backend
+Use:
+•	Python
+•	FastAPI
+•	Uvicorn
+•	asyncio
+•	HTTPX
+•	Pydantic
+•	APScheduler or a persistent scheduling alternative
+•	Maintained SSH library
+•	DNS resolution library
+•	SSL certificate inspection
+•	MySQL database integration
+•	Structured logging
+•	Background job processing
+Deploy the monitoring service on a suitable Ubuntu VPS using:
+•	Nginx
+•	HTTPS
+•	systemd
+•	Python virtual environment
+•	Restricted service account
+•	Log rotation
+Avoid mandatory Kubernetes, Redis, Kafka or expensive infrastructure for the initial release.
+Introduce additional infrastructure only when justified by measured requirements.
+4. Apex Core SDK integration
+Inspect the existing Apex Core SDK repository before implementation.
+Reuse compatible modules for:
+•	Design system
+•	Themes
+•	Authentication
+•	Secure storage
+•	Database infrastructure
+•	Networking
+•	API result handling
+•	File management
+•	Notifications
+•	Scheduling
+•	Secure IPC
+•	Application registry
+•	Capability authorization
+•	Event bus
+•	Backup
+•	Logging
+•	Analytics
+•	Diagnostics
+•	AI provider interfaces
+Do not assume every planned Apex Core SDK module has been implemented.
+Create compatibility adapters where required.
+Apex Business Studio should own its business-specific domain models and workflows.
+Do not duplicate the functionality of other Apex applications unnecessarily.
+5. Business architecture
+Create a modular monolith for the initial business backend.
+Business domains:
+•	Identity and access
+•	Companies
+•	Clients
+•	Leads
+•	Sales pipeline
+•	Quotations
+•	Contracts
+•	Projects
+•	Tasks
+•	Bugs
+•	Timesheets
+•	Invoices
+•	Payments
+•	Expenses
+•	Subscriptions
+•	Infrastructure
+•	Servers
+•	Monitoring
+•	Incidents
+•	Knowledge
+•	Marketing
+•	Support
+•	Automation
+•	Reporting
+•	Audit
+Keep module boundaries clear.
+Use domain events to coordinate internal operations.
+Example events:
+•	lead.created
+•	lead.converted
+•	quotation.approved
+•	client.created
+•	project.created
+•	milestone.completed
+•	invoice.issued
+•	payment.received
+•	payment.overdue
+•	server.health.changed
+•	monitor.check.failed
+•	incident.created
+•	incident.resolved
+•	subscription.renewal.due
+•	contract.expiring
+Use a transactional outbox or equivalent reliable event-delivery mechanism for important business events.
+Prevent duplicate event execution.
+6. Multi-company management
+Allow users to create and manage multiple business profiles.
+Each company should contain:
+•	Company ID
+•	Company name
+•	Brand name
+•	Logo
+•	Address
+•	Country
+•	State
+•	City
+•	Postal code
+•	GSTIN where applicable
+•	PAN where appropriate
+•	Registration information
+•	Contact number
+•	Email address
+•	Website
+•	Currency
+•	Financial year configuration
+•	Invoice numbering configuration
+•	Quotation numbering configuration
+•	Default payment terms
+•	Bank details
+•	UPI information
+•	Brand colors
+•	Document templates
+Support:
+•	Create company
+•	Edit company
+•	Switch company
+•	Archive company
+•	Company-specific settings
+•	Company-specific dashboards
+•	Company-specific users
+•	Company-specific permissions
+Never expose another company's information through unauthorized requests.
+Derive company authorization from authenticated membership, not merely from a client-supplied company_id.
+7. User roles and permissions
+Support:
+•	Owner
+•	Administrator
+•	Business Manager
+•	Sales Manager
+•	Project Manager
+•	Developer
+•	DevOps Engineer
+•	Accountant
+•	Marketing Manager
+•	Support Executive
+•	Read-only User
+•	Client
+•	Custom Role
+Implement granular permissions.
+Examples:
+•	crm.client.read
+•	crm.client.create
+•	crm.lead.update
+•	quotation.approve
+•	project.task.assign
+•	project.financials.read
+•	finance.invoice.create
+•	finance.payment.record
+•	server.metrics.read
+•	server.ssh.connect
+•	server.service.restart
+•	monitoring.manage
+•	knowledge.article.publish
+•	marketing.campaign.manage
+•	client.portal.access
+Apply authorization checks in the backend.
+UI hiding alone is not sufficient security.
+Allow project-level and client-level restrictions.
+8. First-launch onboarding
+Provide:
+•	Welcome
+•	Personal or business mode
+•	Create business
+•	Join existing business
+•	Connect backend
+•	Configure company profile
+•	Configure currency
+•	Configure financial year
+•	Configure invoice preferences
+•	Configure business services
+•	Configure initial workspace
+•	Discover Apex integrations
+•	Optional biometric authentication
+•	Theme selection
+Default regional configuration:
+•	Country: India
+•	Currency: INR
+•	Timezone: Asia/Kolkata
+•	Date format: DD-MM-YYYY
+•	Financial year: April to March
+Keep all regional preferences configurable.
+9. Executive business dashboard
+Create a customizable dashboard displaying:
+Sales
+•	New leads
+•	Open opportunities
+•	Total sales pipeline value
+•	Weighted pipeline value
+•	Quotations awaiting response
+•	Lead conversion rate
+•	Upcoming follow-ups
+Projects
+•	Active projects
+•	Completed projects
+•	Overdue projects
+•	Upcoming milestones
+•	Open bugs
+•	Tasks awaiting review
+•	Billable hours
+Finance
+•	Total invoiced amount
+•	Revenue received
+•	Outstanding receivables
+•	Overdue payments
+•	Business expenses
+•	Cash surplus
+•	Project profitability
+•	Upcoming renewals
+Infrastructure
+•	Registered servers
+•	Online servers
+•	Websites monitored
+•	Unavailable websites
+•	Active incidents
+•	SSL certificates expiring
+•	Domain renewals
+•	Backup status
+Marketing
+•	Planned campaigns
+•	Scheduled content
+•	Leads generated
+•	Campaign expenses
+•	Conversion summaries
+Provide date-range filtering and company selection.
+Never fabricate business statistics.
+Clearly distinguish cash received from invoiced revenue and accounting profit.
+10. Main navigation
+Use Android bottom navigation:
+•	Home
+•	Clients
+•	Add
+•	Projects
+•	Workspace
+Workspace screen:
+•	CRM
+•	Server Manager
+•	Code Studio
+•	Project Manager
+•	Business Hub
+•	Knowledge Base
+•	Marketing Studio
+•	Website Monitor
+•	Support Desk
+•	Automation
+•	Reports
+•	Settings
+Provide a universal search bar and command palette.
+The web application should use a collapsible sidebar with the same workspaces.
+________________________________________
+MODULE 1 – APEX CRM
+11. Client management
+Create a complete client directory.
+Client fields:
+•	Client ID
+•	Client type
+•	Company name
+•	Contact person
+•	Email
+•	Mobile number
+•	Alternate mobile
+•	WhatsApp number
+•	Website
+•	Billing address
+•	GSTIN where applicable
+•	Industry
+•	Lead source
+•	Assigned account manager
+•	Client status
+•	Tags
+•	Notes
+•	Preferred communication method
+•	Created date
+Client categories:
+•	Individual
+•	Startup
+•	Small business
+•	Enterprise
+•	Interior contractor
+•	Furniture manufacturer
+•	Insurance agency
+•	Retail business
+•	Professional consultant
+•	Software company
+•	Custom
+Client statuses:
+•	Prospect
+•	Active
+•	Inactive
+•	On Hold
+•	Former Client
+•	Archived
+Provide search, sorting, filtering and duplicate detection.
+12. Client 360-degree workspace
+Every client should have a consolidated profile containing tabs:
+•	Overview
+•	Contacts
+•	Opportunities
+•	Quotations
+•	Contracts
+•	Projects
+•	Tasks
+•	Invoices
+•	Payments
+•	Communication
+•	Websites
+•	Servers
+•	Subscriptions
+•	Renewals
+•	Support Tickets
+•	Documents
+•	Activity History
+Display:
+•	Lifetime business value
+•	Invoiced amount
+•	Total payments received
+•	Outstanding balance
+•	Active projects
+•	Open support tickets
+•	Upcoming renewals
+•	Next follow-up
+•	Client-specific infrastructure status
+Financial values must be calculated from authoritative transaction records.
+Do not store manually maintained duplicate totals.
+13. Multiple client contacts
+Allow each client to have multiple contact persons.
+Fields:
+•	Name
+•	Designation
+•	Department
+•	Email
+•	Mobile
+•	WhatsApp
+•	Primary contact status
+•	Billing contact status
+•	Technical contact status
+•	Decision-maker status
+•	Notes
+Allow selecting the relevant recipient for quotations, invoices, technical updates and renewal reminders.
+14. Lead management
+Support lead creation through:
+•	Manual entry
+•	Website enquiry
+•	Referral
+•	Social media
+•	LinkedIn
+•	Instagram
+•	WhatsApp
+•	Email
+•	Phone call
+•	Existing client referral
+•	Marketing campaign
+•	CSV import
+•	Authorized website contact-form webhook
+Lead fields:
+•	Lead ID
+•	Name
+•	Company
+•	Contact details
+•	Requirement
+•	Interested service
+•	Estimated budget
+•	Expected project value
+•	Source
+•	Campaign
+•	Priority
+•	Assigned person
+•	Expected closing date
+•	Next follow-up
+•	Notes
+•	Status
+Prevent duplicate lead creation during webhook retries.
+15. Sales pipeline
+Create a visual Kanban sales pipeline.
+Default stages:
+•	New Lead
+•	Contacted
+•	Requirement Discussion
+•	Qualified
+•	Proposal Preparation
+•	Quotation Sent
+•	Negotiation
+•	Awaiting Decision
+•	Won
+•	Lost
+•	On Hold
+Allow custom stages.
+Support:
+•	Drag-and-drop stages
+•	Opportunity value
+•	Closing probability
+•	Expected closing date
+•	Next action
+•	Stage aging
+•	Sales activity history
+•	Lost opportunity reason
+Calculate weighted pipeline value from opportunity amount multiplied by configured probability.
+Do not represent projected opportunity value as guaranteed income.
+16. Lead conversion
+Allow converting a won lead into:
+•	Client
+•	Contact
+•	Opportunity
+•	Project
+•	Contract
+•	Initial invoice draft
+•	Onboarding checklist
+Use a transactional workflow.
+Preserve original lead and campaign attribution.
+Prevent duplicate conversion.
+Require approval before creating financial records.
+17. Follow-up management
+Support follow-ups for:
+•	New lead
+•	Pending quotation
+•	Client response
+•	Requirements confirmation
+•	Proposal review
+•	Payment collection
+•	Project approval
+•	Project delivery
+•	Contract renewal
+•	Hosting renewal
+•	Maintenance renewal
+Fields:
+•	Related client
+•	Related lead
+•	Related project
+•	Follow-up date
+•	Follow-up time
+•	Communication method
+•	Assigned user
+•	Reminder
+•	Notes
+•	Status
+Provide:
+•	Today's follow-ups
+•	Upcoming follow-ups
+•	Overdue follow-ups
+•	Completed follow-ups
+•	Follow-up calendar
+•	Follow-up history
+Integrate Apex Planner.
+18. Communication history
+Record authorized communication:
+•	Phone call notes
+•	Meeting notes
+•	Emails
+•	WhatsApp communication summaries
+•	SMS summaries
+•	Client feedback
+•	Technical discussions
+•	Project approvals
+•	Requirement changes
+Provide a chronological client activity timeline.
+Integrate Apex Mail and Apex Dialer where available.
+For WhatsApp, use user-mediated sharing or an authorized business integration.
+Do not scrape private chat databases or bypass application restrictions.
+Do not automatically send unsolicited messages.
+19. Service catalogue
+Create a reusable software services catalogue.
+Default services:
+•	Static website development
+•	Dynamic website development
+•	WordPress development
+•	E-commerce development
+•	React web application
+•	React Native application
+•	Native Android application
+•	iOS application
+•	PHP API development
+•	Python API development
+•	Desktop application
+•	ERP development
+•	CRM development
+•	Attendance management
+•	Business automation
+•	Database development
+•	API integration
+•	Hosting management
+•	VPS management
+•	Website maintenance
+•	Mobile application maintenance
+•	Technical consultation
+•	SEO
+•	UI/UX design
+Each service should contain:
+•	Name
+•	Description
+•	Category
+•	Pricing model
+•	Default rate
+•	Estimated duration
+•	Tax classification
+•	Deliverables
+•	Exclusions
+•	Terms
+Pricing models:
+•	Fixed price
+•	Hourly
+•	Daily
+•	Monthly
+•	Annual
+•	Milestone-based
+•	Custom
+20. Professional quotation builder
+Create professional quotations and proposals.
+Support:
+•	Client selection
+•	Service selection
+•	Custom line items
+•	Quantity
+•	Unit
+•	Rate
+•	Discount
+•	Tax
+•	Round-off
+•	Advance payment requirement
+•	Milestone payments
+•	Delivery timeline
+•	Validity period
+•	Scope of work
+•	Deliverables
+•	Exclusions
+•	Terms and conditions
+•	Company branding
+•	Optional signature
+Quotation statuses:
+•	Draft
+•	Sent
+•	Viewed where verifiably tracked
+•	Under Review
+•	Revised
+•	Accepted
+•	Rejected
+•	Expired
+•	Cancelled
+Provide at least five professional quotation PDF templates.
+Maintain quotation versions.
+Do not overwrite previous accepted quotations.
+21. Proposal and SOW management
+Create detailed software development proposals.
+Include:
+•	Client requirements
+•	Business objectives
+•	Project scope
+•	Proposed technology stack
+•	Feature list
+•	Architecture summary
+•	Project phases
+•	Deliverables
+•	Development timeline
+•	Dependencies
+•	Client responsibilities
+•	Commercial terms
+•	Acceptance criteria
+•	Change request policy
+•	Warranty period
+•	Maintenance options
+•	Intellectual property terms
+•	Exclusions
+Support exporting proposals as PDF and Markdown.
+Integrate Apex PDF Studio.
+Provide templates rather than claiming automatically generated legal terms are professionally reviewed contracts.
+22. Contracts and maintenance agreements
+Manage:
+•	Development agreements
+•	Annual maintenance contracts
+•	Hosting agreements
+•	Support agreements
+•	Software subscription agreements
+•	Service-level agreements
+•	Confidentiality agreement references
+Track:
+•	Contract number
+•	Client
+•	Start date
+•	End date
+•	Contract value
+•	Billing frequency
+•	Included services
+•	Included support hours
+•	Renewal policy
+•	Renewal notice date
+•	Signed document reference
+Generate expiry and renewal reminders.
+________________________________________
+MODULE 2 – APEX SERVER MANAGER
+23. Infrastructure inventory
+Create a complete infrastructure registry.
+Support:
+•	Ubuntu VPS
+•	Debian servers
+•	Other Linux servers
+•	Shared hosting
+•	Windows servers
+•	Cloud virtual machines
+•	Docker hosts
+•	Database servers
+•	Development computers
+•	Raspberry Pi where supported
+•	Custom server types
+Fields:
+•	Server ID
+•	Display name
+•	Hostname
+•	IP address
+•	SSH port
+•	Provider
+•	Operating system
+•	Region
+•	Environment
+•	Associated client
+•	Associated project
+•	Hosting subscription
+•	Credential reference
+•	Tags
+•	Notes
+Environment classifications:
+•	Development
+•	Testing
+•	Staging
+•	Production
+Production infrastructure must have additional confirmation policies.
+24. Server dashboard
+Display actual collected metrics:
+•	CPU utilization
+•	CPU load average
+•	Total RAM
+•	Used RAM
+•	Available RAM
+•	Swap usage
+•	Disk utilization
+•	Free storage
+•	Network throughput
+•	Uptime
+•	Operating system version
+•	Running service summary
+•	Backup status
+•	Last monitoring time
+Display unavailable and stale metrics distinctly.
+Never fabricate server health.
+25. Server health history
+Provide:
+•	CPU history
+•	Memory history
+•	Disk usage history
+•	Network throughput history
+•	Uptime history
+•	Load average trends
+•	Storage growth forecast based on recorded observations
+Support time ranges:
+•	Live
+•	Last 15 minutes
+•	Last hour
+•	Last 24 hours
+•	Last seven days
+•	Last 30 days
+•	Custom
+Use configurable retention and downsampling.
+Avoid storing unnecessarily high-frequency metrics indefinitely.
+26. Server connection methods
+Support:
+•	SSH password authentication
+•	SSH public-key authentication
+•	Authorized SSH agent or signing integration
+•	Optional bastion host
+•	Approved monitoring agent
+•	Hosting-provider API
+•	Read-only monitoring endpoint
+Use Apex Vault for credential references where available.
+Never store SSH passwords or private keys in ordinary plaintext database fields.
+Require host-key verification.
+Do not automatically trust changed SSH host fingerprints.
+27. SSH terminal
+Create a professional SSH terminal.
+Support:
+•	Interactive SSH sessions
+•	Multiple tabs
+•	Terminal resizing
+•	ANSI color sequences
+•	UTF-8
+•	Scrollback
+•	Keyboard shortcuts
+•	Ctrl keys
+•	Arrow keys
+•	Escape
+•	Tab
+•	Function keys
+•	Copy and paste
+•	Command history with privacy controls
+•	Session disconnect
+•	Connection retry
+Use a maintained terminal-emulation implementation.
+Do not simulate terminal responses.
+SSH sessions must connect only to user-authorized servers.
+Interactive shell access must remain distinct from automated remote command capabilities.
+28. SSH command snippets
+Provide a reusable command library.
+Categories:
+•	Linux system information
+•	Disk inspection
+•	Memory inspection
+•	Nginx diagnostics
+•	Apache diagnostics
+•	MySQL diagnostics
+•	Docker diagnostics
+•	Python service management
+•	systemd
+•	SSL inspection
+•	Backup management
+•	Log inspection
+•	Network diagnostics
+Support:
+•	Save command
+•	Edit command
+•	Favorite command
+•	Parameterized command
+•	Copy to terminal
+•	Preview command
+•	Execute after approval
+Flag potentially destructive commands.
+Do not automatically execute commands suggested by AI.
+Avoid unsafe shell argument interpolation.
+29. Server service management
+Support user-registered services:
+•	Nginx
+•	Apache
+•	PHP-FPM
+•	MySQL
+•	MariaDB
+•	PostgreSQL
+•	Redis
+•	Docker
+•	SSH
+•	Gunicorn
+•	Uvicorn
+•	Flask services
+•	FastAPI services
+•	Node.js services
+•	Custom systemd services
+Display:
+•	Service name
+•	Status
+•	PID where available
+•	Startup configuration
+•	Uptime where available
+•	Recent error summary
+Authorized actions:
+•	Start
+•	Stop
+•	Restart
+•	Reload
+•	Check configuration
+•	View selected logs
+Require explicit confirmation for production service changes.
+Use narrowly scoped server permissions.
+Do not run all automated monitoring jobs as root.
+30. Server log viewer
+Support authorized log sources:
+•	Nginx access logs
+•	Nginx error logs
+•	Apache logs
+•	PHP error logs
+•	Python application logs
+•	Gunicorn logs
+•	Uvicorn logs
+•	systemd journal
+•	MySQL logs
+•	Docker container logs
+•	Custom logs
+Features:
+•	Live tail where supported
+•	Search
+•	Filter by severity
+•	Time-range selection
+•	Error highlighting
+•	Export selected logs
+•	Copy selected lines
+•	Log bookmarks
+•	AI error analysis
+Apply log-size limits.
+Redact credentials, session tokens and sensitive personal information.
+Do not expose unrestricted server filesystem access through a public API.
+31. SFTP file manager
+Support:
+•	Browse authorized server directories
+•	Upload files
+•	Download files
+•	Rename files
+•	Create folders
+•	Delete authorized files
+•	View file properties
+•	Inspect permissions
+•	Edit supported text files
+•	Transfer progress
+•	Resume supported transfers
+Require explicit confirmation for destructive operations.
+Protect against path traversal.
+Use authorized starting directories for restricted accounts.
+Integrate Apex Code Studio for editing files.
+32. Server configuration manager
+Manage approved configuration files.
+Examples:
+•	Nginx site configuration
+•	Apache virtual hosts
+•	PHP configuration
+•	systemd service definitions
+•	Docker Compose files
+•	Environment templates
+•	Application configuration
+Workflow:
+1.	Download current authorized configuration.
+2.	Create backup.
+3.	Edit working copy.
+4.	Display diff.
+5.	Run supported syntax validation.
+6.	Request approval.
+7.	Apply configuration.
+8.	Reload service where authorized.
+9.	Verify health.
+10.	Offer rollback where supported.
+Do not silently overwrite production configuration.
+33. Docker management
+Provide optional authorized Docker inspection.
+Support:
+•	Container list
+•	Container status
+•	Images
+•	Resource usage
+•	Published ports
+•	Container logs
+•	Restart policy
+•	Compose project information
+Optional approved actions:
+•	Start container
+•	Stop container
+•	Restart container
+•	Inspect container
+•	Execute predefined maintenance task
+Treat Docker daemon access as highly privileged.
+Do not expose an unauthenticated Docker API.
+Do not assume Docker socket access is a low-risk permission.
+34. Database server management
+Support registered database servers:
+•	MySQL
+•	MariaDB
+•	PostgreSQL
+•	SQL Server
+•	SQLite
+•	Redis where appropriate
+Provide:
+•	Connection status
+•	Database inventory
+•	Database size
+•	Connection count where available
+•	Backup status
+•	Selected performance metrics
+•	Read-only query workspace
+Use read-only credentials by default.
+Require additional authorization for database writes, schema changes or destructive queries.
+Do not automatically execute AI-generated SQL.
+Reuse Apex DevKit database tools where available.
+35. Server backup manager
+Support:
+•	MySQL database backup
+•	PostgreSQL backup
+•	Website file backup
+•	Configuration backup
+•	Application backup
+•	Docker volume backup through approved procedures
+•	Scheduled backup
+•	Manual backup
+•	Incremental backup where implemented
+•	Encrypted backup
+Backup destinations:
+•	Authorized server directory
+•	SFTP
+•	WebDAV
+•	User-configured object storage
+•	Windows PC through Apex Connect
+•	Apex Backup
+Provide:
+•	Backup history
+•	Backup size
+•	Checksum
+•	Last successful backup
+•	Backup retention
+•	Verification status
+•	Restore test status
+A backup must not be considered valid merely because a file exists.
+36. Restore management
+Support approved restoration workflows.
+Requirements:
+•	Select backup
+•	Verify integrity
+•	Validate destination
+•	Show replacement scope
+•	Create recovery snapshot where possible
+•	Request explicit confirmation
+•	Restore
+•	Verify application health
+•	Record result
+Do not automatically restore over production databases or applications.
+Support restoration testing in a separate environment.
+37. Shared-hosting management
+Provide a dedicated shared-hosting workspace.
+Support authorized integrations for:
+•	cPanel
+•	Plesk
+•	Hostinger-compatible management APIs where available
+•	SFTP/FTP over secure supported transport
+•	MySQL databases
+•	Domain configuration
+•	Hosting subscriptions
+•	SSL certificates
+•	Backup references
+Do not claim full control over shared-hosting systems without provider APIs or appropriate permissions.
+Prefer supported provider interfaces.
+38. Deployment manager
+Create a controlled software deployment workspace.
+Deployment fields:
+•	Project
+•	Environment
+•	Repository
+•	Branch
+•	Version
+•	Target server
+•	Deployment method
+•	Approved script reference
+•	Pre-deployment checklist
+•	Backup requirement
+•	Health check
+•	Rollback strategy
+Support:
+•	Manual deployment record
+•	Approved CI/CD workflow trigger
+•	Approved server-side deployment task
+•	Build artifact transfer
+•	Deployment history
+•	Deployment verification
+•	Rollback request
+Never expose arbitrary public remote command execution endpoints.
+Production deployment must require review and authorization.
+39. Infrastructure alerts
+Support alerts for:
+•	High CPU utilization
+•	High memory utilization
+•	Low disk space
+•	Service stopped
+•	Server unreachable
+•	Backup failed
+•	SSL certificate approaching expiry
+•	Unusual response time
+•	Monitoring agent unavailable
+Allow configurable thresholds and consecutive-failure requirements.
+Support alert cooldowns.
+Prevent repetitive notifications for the same unresolved incident.
+________________________________________
+MODULE 3 – APEX CODE STUDIO
+40. Mobile code editor
+Create a professional mobile code editor.
+Support:
+•	Syntax highlighting
+•	Line numbers
+•	Auto-indent
+•	Bracket matching
+•	Bracket completion
+•	Code folding where supported
+•	Search
+•	Find and replace
+•	Multiple tabs
+•	Undo
+•	Redo
+•	Word wrap
+•	Minimap where practical
+•	Adjustable font size
+•	Whitespace visualization
+•	Encoding selection
+•	Line-ending management
+•	External keyboard shortcuts
+Evaluate maintained Android-native editor components such as Sora Editor or an appropriate alternative.
+Use Monaco Editor in the web application where compatible.
+41. Programming language support
+Provide syntax support for:
+•	Kotlin
+•	Java
+•	JavaScript
+•	TypeScript
+•	JSX
+•	TSX
+•	React
+•	React Native
+•	PHP
+•	Python
+•	C
+•	C++
+•	C#
+•	SQL
+•	HTML
+•	CSS
+•	SCSS
+•	JSON
+•	XML
+•	YAML
+•	Markdown
+•	Bash
+•	PowerShell
+•	Dockerfile
+•	INI
+•	Environment configuration
+•	Plain text
+Distinguish syntax highlighting from compiler or language-server support.
+Do not claim full IDE functionality without a working implementation.
+42. Developer project workspace
+Allow users to register projects stored in:
+•	Authorized Android directories
+•	Git repositories
+•	Authorized Windows directories through Apex Connect
+•	SFTP server directories
+•	Application-private workspace
+Project fields:
+•	Project name
+•	Technology stack
+•	Root directory
+•	Repository URL
+•	Default branch
+•	Client
+•	Business project reference
+•	Environment
+•	Documentation references
+•	Build configuration
+Support multiple open projects.
+43. Project file explorer
+Provide:
+•	Directory tree
+•	Expand and collapse folders
+•	File search
+•	Create file
+•	Create folder
+•	Rename
+•	Copy
+•	Move
+•	Delete
+•	Open in editor
+•	File properties
+•	Recent files
+•	Favorite files
+Exclude generated directories from indexing by default:
+•	node_modules
+•	.gradle
+•	build
+•	dist
+•	.expo
+•	venv
+•	.venv
+•	cache directories
+Treat secret files as sensitive.
+Do not automatically transmit .env files, private keys or signing credentials to remote AI providers.
+44. Code formatting and validation
+Provide supported formatters for:
+•	JSON
+•	XML
+•	HTML
+•	CSS
+•	JavaScript
+•	TypeScript
+•	SQL
+•	PHP
+•	Python
+•	Kotlin
+•	Markdown
+Use maintained local formatters or approved desktop/server integrations.
+Provide:
+•	Format selected code
+•	Format entire file
+•	Validate syntax
+•	Show diagnostics
+•	Preview changes
+•	Undo formatting
+Do not claim full compiler validation when only basic syntax checks are available.
+45. Git integration
+Provide real Git repository management.
+Support:
+•	Clone repository
+•	Initialize repository
+•	View repository status
+•	View changed files
+•	Stage changes
+•	Unstage changes
+•	Commit
+•	View history
+•	View branches
+•	Create branch
+•	Switch branch
+•	Fetch
+•	Pull
+•	Push
+•	Tag management
+•	Diff viewer
+•	Merge conflict viewer
+•	Stash where supported
+Use a maintained Git library or authorized Git execution environment.
+Evaluate Android storage compatibility.
+Do not simulate repository status.
+Require confirmation for operations that discard local changes.
+Do not perform force-push, hard reset or destructive cleanup automatically.
+46. Git provider integration
+Support optional authorized integrations:
+•	GitHub
+•	GitLab
+•	Bitbucket
+•	Self-hosted Git services
+Features:
+•	Repository list
+•	Repository details
+•	Commit history
+•	Issues
+•	Pull requests
+•	Releases
+•	Workflow status
+•	Build artifacts where authorized
+Use official APIs and OAuth where appropriate.
+Use narrowly scoped access tokens.
+Store credentials securely through Apex Vault where available.
+47. Code diff and review
+Create a professional code review workspace.
+Support:
+•	Side-by-side diff
+•	Unified diff
+•	Added lines
+•	Removed lines
+•	Modified lines
+•	File-level comments
+•	Review checklist
+•	Accept proposed changes
+•	Reject proposed changes
+•	Export review report
+Integrate Apex AI Assistant for code review suggestions.
+Require user review before applying AI-generated modifications.
+Detect files changed since a diff was generated.
+48. Terminal integration
+Provide separate terminal modes:
+•	Interactive SSH terminal
+•	Authorized local application sandbox
+•	Approved Windows terminal tasks through Apex Connect
+•	Optional compatible Linux userspace environment
+Do not claim unrestricted access to the Android operating system shell.
+Do not require root.
+If a local programming runtime is supported, clearly document its filesystem, package and execution limitations.
+Keep automated tasks allowlisted and separate from interactive terminal sessions.
+49. Development runtime integration
+Evaluate optional support for:
+•	JavaScript execution
+•	Python execution
+•	PHP execution
+•	SQLite queries
+•	HTML preview
+•	Markdown preview
+Support only validated runtime environments.
+Provide execution limits.
+Do not automatically execute downloaded code.
+Do not expose runtime execution through unauthenticated network endpoints.
+50. API development tools
+Reuse Apex DevKit for:
+•	REST client
+•	HTTP requests
+•	Request collections
+•	Environment variables
+•	API authentication
+•	JSON formatting
+•	Response history
+•	JWT inspection
+•	WebSocket testing
+•	API documentation
+•	OpenAPI import
+Allow associating API collections with projects and environments.
+Keep production secrets separate from development secrets.
+51. Build manager
+Integrate Apex Connect for approved Windows build jobs.
+Support:
+•	Gradle debug build
+•	Gradle release build
+•	Android unit tests
+•	React production build
+•	React Native build
+•	Expo-related approved build tasks
+•	PHP syntax checks
+•	Python tests
+•	.NET builds
+•	Custom locally registered commands
+Display:
+•	Build status
+•	Start time
+•	Duration
+•	Exit code
+•	Sanitized logs
+•	Artifact location
+•	Artifact checksum
+Support transferring generated APK files to Android.
+Never silently install APK files.
+52. AI coding assistant
+Integrate Apex AI Assistant.
+Support:
+•	Explain code
+•	Generate code
+•	Review code
+•	Debug errors
+•	Generate tests
+•	Refactor selected files
+•	Generate SQL
+•	Generate REST APIs
+•	Explain stack traces
+•	Generate documentation
+•	Suggest architecture
+•	Prepare project structure
+Use approved source file references.
+Do not upload complete private repositories automatically.
+Require review before applying changes, running scripts or installing dependencies.
+________________________________________
+MODULE 4 – APEX PROJECT MANAGER
+53. Software project management
+Create a complete project management system.
+Project fields:
+•	Project ID
+•	Project name
+•	Client
+•	Project type
+•	Description
+•	Scope
+•	Technology stack
+•	Project manager
+•	Assigned developers
+•	Start date
+•	Expected completion date
+•	Actual completion date
+•	Contract value
+•	Estimated development cost
+•	Billing model
+•	Priority
+•	Status
+•	Repository references
+•	Server references
+•	Website references
+•	Documentation references
+Project types:
+•	Website
+•	Mobile application
+•	Desktop application
+•	ERP
+•	CRM
+•	API
+•	SaaS
+•	Automation
+•	Database system
+•	Maintenance
+•	Hosting
+•	Custom
+54. Project status lifecycle
+Default statuses:
+•	Proposed
+•	Approved
+•	Planning
+•	Requirements
+•	Design
+•	Development
+•	Testing
+•	Client Review
+•	Deployment
+•	Completed
+•	Maintenance
+•	On Hold
+•	Cancelled
+•	Archived
+Allow configurable project workflows.
+Maintain a complete project status history.
+55. Project 360-degree workspace
+Provide project tabs:
+•	Overview
+•	Requirements
+•	Features
+•	Tasks
+•	Kanban
+•	Sprints
+•	Milestones
+•	Bugs
+•	Testing
+•	Timesheets
+•	Repository
+•	Builds
+•	Deployments
+•	Infrastructure
+•	Monitoring
+•	Documents
+•	Invoices
+•	Expenses
+•	Profitability
+•	Change Requests
+•	Support
+•	Activity
+Display project health using explicit, documented criteria.
+Do not invent a project health score without a defined calculation.
+56. Task management
+Support:
+•	Task creation
+•	Subtasks
+•	Checklists
+•	Assigned developer
+•	Priority
+•	Estimated hours
+•	Actual hours
+•	Start date
+•	Due date
+•	Dependencies
+•	Attachments
+•	Comments
+•	Tags
+•	Task status
+•	Acceptance criteria
+Task types:
+•	Feature
+•	Bug
+•	Improvement
+•	Technical Debt
+•	Research
+•	Design
+•	Testing
+•	Documentation
+•	Deployment
+•	Maintenance
+•	Support
+Prevent circular dependencies.
+57. Kanban board
+Create visual project boards.
+Default columns:
+•	Backlog
+•	To Do
+•	In Progress
+•	Code Review
+•	Testing
+•	Client Review
+•	Ready for Release
+•	Done
+Support:
+•	Drag and drop
+•	Custom columns
+•	Swimlanes
+•	Assignee filters
+•	Priority filters
+•	Work-in-progress limits
+•	Task search
+•	Quick task creation
+•	Board activity history
+58. Sprint management
+Provide optional Agile and Scrum-inspired workflows.
+Support:
+•	Sprint creation
+•	Sprint goal
+•	Sprint start date
+•	Sprint end date
+•	Sprint backlog
+•	Story points
+•	Capacity planning
+•	Sprint progress
+•	Burndown chart
+•	Sprint review
+•	Retrospective
+Allow unfinished tasks to move to another sprint after review.
+Calculate velocity from completed historical work.
+Do not treat story points as precise hours.
+59. Milestone management
+Support:
+•	Project milestone
+•	Description
+•	Target date
+•	Assigned tasks
+•	Completion criteria
+•	Client approval
+•	Billing association
+•	Completion status
+Example milestones:
+•	Requirements approved
+•	UI design approved
+•	API development completed
+•	Mobile development completed
+•	Testing completed
+•	Production deployment
+•	Final handover
+Allow creating invoice drafts when approved billable milestones are achieved.
+60. Bug tracking
+Create a complete issue tracker.
+Bug fields:
+•	Bug ID
+•	Title
+•	Description
+•	Project
+•	Module
+•	Severity
+•	Priority
+•	Environment
+•	Application version
+•	Steps to reproduce
+•	Expected behavior
+•	Actual behavior
+•	Screenshots
+•	Logs
+•	Assigned developer
+•	Resolution
+•	Status
+Bug statuses:
+•	New
+•	Confirmed
+•	Assigned
+•	In Progress
+•	Fixed
+•	Retest
+•	Reopened
+•	Closed
+•	Duplicate
+•	Deferred
+Support linking bugs to commits, builds, releases and incidents.
+61. Requirements management
+Support:
+•	Business requirements
+•	Functional requirements
+•	Non-functional requirements
+•	User stories
+•	Acceptance criteria
+•	Requirement priorities
+•	Client approval status
+•	Requirement versions
+•	Related tasks
+•	Related test cases
+Provide requirement traceability:
+Requirement
+    Feature
+        Task
+            Test Case
+                Release
+Do not silently alter client-approved requirements.
+62. Change request management
+Manage scope changes separately.
+Fields:
+•	Change request number
+•	Client
+•	Project
+•	Requested change
+•	Reason
+•	Impact analysis
+•	Additional effort
+•	Additional cost
+•	Timeline impact
+•	Approval status
+•	Related quotation
+•	Related tasks
+Workflow:
+•	Requested
+•	Under Review
+•	Estimated
+•	Sent for Approval
+•	Approved
+•	Rejected
+•	Implemented
+Do not treat unapproved scope changes as committed project deliverables.
+63. Test management
+Create a lightweight QA workspace.
+Support:
+•	Test suites
+•	Test cases
+•	Preconditions
+•	Test steps
+•	Expected result
+•	Actual result
+•	Test environment
+•	Test status
+•	Related requirement
+•	Related bug
+•	Related build
+Test statuses:
+•	Not Run
+•	Passed
+•	Failed
+•	Blocked
+•	Skipped
+Provide test execution reports.
+64. Time tracking and timesheets
+Support:
+•	Start work timer
+•	Pause
+•	Resume
+•	Stop
+•	Manual time entry
+•	Task-linked time
+•	Project-linked time
+•	Billable time
+•	Non-billable time
+•	Development time
+•	Meeting time
+•	Support time
+Provide:
+•	Daily timesheet
+•	Weekly timesheet
+•	Monthly timesheet
+•	Developer timesheet
+•	Client timesheet
+•	Project timesheet
+Integrate Apex Planner focus sessions.
+Prevent overlapping entries from unintentionally double-counting work.
+65. Project estimation
+Create a software project estimation tool.
+Estimate by:
+•	Feature
+•	Module
+•	Screen
+•	API endpoint
+•	Database complexity
+•	Development hours
+•	Testing hours
+•	Deployment hours
+•	Documentation hours
+•	Support requirements
+Support:
+•	Optimistic estimate
+•	Expected estimate
+•	Pessimistic estimate
+•	Contingency
+•	Hourly rate
+•	Fixed project price
+•	Internal cost
+•	Target margin
+Provide estimation templates.
+Label estimates as estimates rather than guaranteed delivery commitments.
+66. Project profitability
+Calculate:
+•	Approved contract value
+•	Approved change requests
+•	Invoiced amount
+•	Payments received
+•	Outstanding receivables
+•	Direct project expenses
+•	Allocated infrastructure expenses
+•	Labor cost
+•	Freelancer or subcontractor cost
+•	Estimated remaining cost
+•	Gross project contribution
+•	Forecast project contribution
+•	Effective realized hourly revenue
+Define each metric explicitly.
+Distinguish recognized project revenue from cash collection.
+Use configured internal hourly labor cost even for owner-operated projects when calculating economic profitability.
+Prevent double-counting costs.
+67. Project delivery and handover
+Provide delivery checklists:
+•	Source code
+•	Repository access
+•	Build artifacts
+•	Production deployment
+•	Database schema
+•	API documentation
+•	User documentation
+•	Administrator access handover
+•	Backup procedures
+•	SSL configuration
+•	Maintenance responsibilities
+•	Client training
+•	Final approval
+•	Final invoice
+Do not include raw passwords in ordinary handover documents.
+Use separately approved secure credential-sharing mechanisms.
+68. Software release management
+Track:
+•	Application version
+•	Version code
+•	Release date
+•	Release environment
+•	Features
+•	Bug fixes
+•	Known issues
+•	Build artifacts
+•	Release notes
+•	Deployment references
+•	Rollback version
+•	Approval status
+Integrate Git provider releases and approved CI/CD workflows.
+________________________________________
+MODULE 5 – APEX BUSINESS HUB
+69. Business finance dashboard
+Display:
+•	Invoiced revenue
+•	Cash received
+•	Outstanding receivables
+•	Overdue receivables
+•	Business expenses
+•	Monthly recurring revenue
+•	Recurring costs
+•	Cash surplus
+•	Project profitability
+•	Expected collections
+•	Upcoming subscriptions
+•	Tax summary
+•	Cash-flow forecast
+Support:
+•	Daily
+•	Weekly
+•	Monthly
+•	Quarterly
+•	Financial year
+•	Custom date range
+Clearly distinguish actual and forecast values.
+70. Income management
+Support income categories:
+•	Software development
+•	Website development
+•	Mobile application development
+•	Maintenance
+•	Annual maintenance contracts
+•	Hosting services
+•	Consultation
+•	Subscription revenue
+•	Software licences
+•	Technical support
+•	Other income
+Record:
+•	Date
+•	Client
+•	Project
+•	Invoice reference
+•	Amount
+•	Payment method
+•	Transaction reference
+•	Notes
+•	Attachment
+Avoid counting invoice payments again as unrelated income entries.
+71. Expense management
+Support:
+•	VPS hosting
+•	Shared hosting
+•	Domains
+•	Software subscriptions
+•	AI API costs
+•	Internet
+•	Developer tools
+•	Hardware
+•	Office expenses
+•	Travel
+•	Marketing
+•	Freelancer payments
+•	Employee costs
+•	Payment processing fees
+•	Other expenses
+Fields:
+•	Expense category
+•	Amount
+•	Tax amount
+•	Date
+•	Vendor
+•	Project
+•	Client
+•	Recurring status
+•	Payment method
+•	Receipt
+•	Notes
+Allow project-specific and general business expenses.
+Integrate Apex Scanner and Apex PDF Studio for receipt extraction.
+Require review of OCR-extracted amounts.
+72. Invoice management
+Integrate existing Apex Invoice capabilities.
+If Apex Business Studio needs an internal invoice module, use a shared authoritative invoice service instead of creating conflicting invoice records.
+Support:
+•	GST invoice
+•	Non-GST invoice
+•	Proforma invoice
+•	Advance invoice
+•	Milestone invoice
+•	Recurring invoice
+•	Credit note where appropriate
+•	Debit note where appropriate
+Fields:
+•	Company
+•	Client
+•	Invoice number
+•	Invoice date
+•	Due date
+•	Items
+•	Quantity
+•	Rate
+•	Discount
+•	Tax
+•	Round-off
+•	Total
+•	Payment terms
+•	Project
+•	Milestone
+•	Notes
+Provide at least ten professional invoice templates.
+Use proper currency formatting and Unicode fonts.
+73. Indian GST configuration
+Support configurable:
+•	GSTIN
+•	Place of supply
+•	SAC/HSN codes
+•	Taxable amount
+•	CGST
+•	SGST
+•	IGST
+•	Tax-exempt items
+•	Inclusive tax pricing
+•	Exclusive tax pricing
+Use deterministic decimal calculations.
+Do not hardcode a single GST rate for all services.
+Validate current tax requirements before claiming legal compliance.
+Do not represent the system as a complete statutory accounting or GST filing platform unless those capabilities are independently implemented and verified.
+74. Invoice numbering
+Provide configurable numbering patterns.
+Examples:
+APS/2026-27/0001
+INV/2026/0001
+AMC/2026-27/001
+WEB/2026/001
+Assign final invoice numbers transactionally on the authoritative backend.
+Use temporary draft identifiers during offline creation.
+Prevent duplicate numbers during concurrent creation.
+Do not automatically change issued invoice numbers when editing other records.
+Maintain an audit trail for corrections and cancellations.
+75. Payment tracking
+Support:
+•	Advance payment
+•	Partial payment
+•	Full payment
+•	Milestone payment
+•	Recurring payment
+•	Payment reversal
+•	Refund
+•	Credit adjustment
+•	Unallocated payment
+Payment methods:
+•	Cash
+•	UPI
+•	Bank transfer
+•	NEFT
+•	IMPS
+•	RTGS
+•	Cheque
+•	Card
+•	Payment gateway
+•	Custom
+Support allocating one payment to multiple invoices.
+Calculate outstanding balances from verified payment allocations.
+Do not mark invoices as paid merely because a payment link was opened.
+76. Outstanding payment management
+Provide accounts receivable aging.
+Buckets:
+•	Not due
+•	1–30 days overdue
+•	31–60 days overdue
+•	61–90 days overdue
+•	More than 90 days overdue
+Display:
+•	Client balance
+•	Invoice balance
+•	Due date
+•	Days overdue
+•	Last follow-up
+•	Next follow-up
+•	Disputed amount
+•	Payment history
+Generate professional reminder drafts.
+Integrate Apex Mail, Planner and authorized WhatsApp sharing.
+77. Subscriptions and recurring expenses
+Track subscriptions such as:
+•	VPS
+•	Hosting
+•	Domains
+•	Git services
+•	AI providers
+•	IDE licences
+•	Developer tools
+•	Cloud storage
+•	Email hosting
+•	Monitoring services
+•	Software licences
+Fields:
+•	Provider
+•	Subscription name
+•	Amount
+•	Currency
+•	Billing cycle
+•	Next renewal date
+•	Payment status
+•	Auto-renew status
+•	Assigned project
+•	Assigned client
+•	Cancellation deadline
+Support:
+•	Monthly
+•	Quarterly
+•	Half-yearly
+•	Yearly
+•	Custom recurrence
+Avoid duplicate recurring expense generation.
+78. Recurring client revenue
+Track:
+•	Maintenance contracts
+•	Monthly retainers
+•	Annual hosting charges
+•	Domain renewal charges
+•	Software subscriptions
+•	Support packages
+•	Managed server services
+•	SaaS subscriptions
+Calculate monthly recurring revenue separately from one-time project revenue.
+Normalize annual recurring revenue for monthly analysis without treating it as monthly cash received.
+Support upcoming recurring invoice drafts.
+79. Renewal management
+Create a central renewal calendar.
+Track:
+•	Domains
+•	SSL certificates
+•	VPS plans
+•	Shared hosting
+•	Maintenance contracts
+•	Software licences
+•	Cloud services
+•	Client subscriptions
+•	API plans
+Provide reminders at configurable intervals:
+•	90 days
+•	60 days
+•	30 days
+•	15 days
+•	7 days
+•	3 days
+•	1 day
+Differentiate provider renewal dates from technical expiration dates.
+80. Cash-flow forecast
+Provide forward-looking financial projections.
+Inputs:
+•	Current recorded cash balance
+•	Expected invoice collections
+•	Confirmed recurring revenue
+•	Planned project milestone payments
+•	Recurring expenses
+•	Upcoming renewals
+•	Planned one-time expenses
+Support:
+•	Next 30 days
+•	Next 90 days
+•	Next six months
+•	Next 12 months
+•	Custom month
+Forecast scenarios:
+•	Conservative
+•	Expected
+•	Optimistic
+•	Custom
+Show assumptions.
+Do not count uncertain leads as confirmed cash.
+81. Business target management
+Allow users to define:
+•	Monthly revenue target
+•	Annual revenue target
+•	Monthly recurring revenue target
+•	New client target
+•	Project completion target
+•	Profit margin target
+•	Lead generation target
+•	Expense budget
+•	Savings target
+Link targets to actual business records.
+Provide progress and historical comparisons.
+82. Business profitability analytics
+Calculate:
+•	Revenue by client
+•	Revenue by service
+•	Revenue by project
+•	Expense by category
+•	Contribution by project
+•	Contribution by client
+•	Effective hourly revenue
+•	Recurring revenue percentage
+•	Client concentration
+•	Average project value
+•	Outstanding collection ratio
+•	Marketing acquisition cost where attributable
+Use consistent time periods and accounting basis.
+Avoid misleading rankings when data is incomplete.
+83. Vendor and subcontractor management
+Track:
+•	Vendor name
+•	Contact details
+•	Service provided
+•	Associated projects
+•	Agreements
+•	Bills
+•	Payments
+•	Outstanding payable amount
+•	Renewal dates
+Support freelancer and subcontractor cost allocation.
+Do not expose confidential vendor rates to unauthorized client portal users.
+84. Business financial reports
+Generate:
+•	Income report
+•	Expense report
+•	Cash-flow report
+•	Client ledger
+•	Invoice register
+•	Payment register
+•	Outstanding receivables
+•	Payables report
+•	Project profitability
+•	Recurring revenue report
+•	Subscription report
+•	Renewal report
+•	Tax summary
+•	Financial year summary
+Export:
+•	PDF
+•	CSV
+•	Excel-compatible XLSX where implemented
+•	JSON
+Use deterministic calculations.
+Document whether each report is cash-based, invoice-based or an internal management estimate.
+________________________________________
+MODULE 6 – APEX KNOWLEDGE BASE
+85. Technical knowledge management
+Create a complete internal documentation platform.
+Categories:
+•	React
+•	React Native
+•	Expo
+•	Kotlin
+•	Android
+•	PHP
+•	MySQL
+•	SQL Server
+•	Python
+•	C#
+•	JavaScript
+•	TypeScript
+•	DevOps
+•	Ubuntu
+•	Nginx
+•	Docker
+•	API Development
+•	Authentication
+•	Cybersecurity
+•	Hosting
+•	Troubleshooting
+•	Business Processes
+•	Client Documentation
+•	Custom
+Support nested collections, folders and tags.
+86. Knowledge article editor
+Support:
+•	Markdown
+•	Rich text
+•	Headings
+•	Tables
+•	Code blocks
+•	Checklists
+•	Links
+•	Images
+•	Attachments
+•	Diagrams
+•	Related articles
+•	Article templates
+Article fields:
+•	Title
+•	Category
+•	Content
+•	Tags
+•	Author
+•	Related project
+•	Related client
+•	Technology stack
+•	Creation date
+•	Updated date
+•	Review date
+•	Version
+•	Visibility
+Provide article version history.
+87. Code snippet library
+Support:
+•	PHP CRUD endpoints
+•	JWT authentication
+•	SQL queries
+•	React hooks
+•	React Native components
+•	Kotlin utilities
+•	Python scripts
+•	C# functions
+•	Nginx configurations
+•	Docker Compose templates
+•	Shell commands
+•	Git commands
+•	Regular expressions
+Snippet fields:
+•	Name
+•	Language
+•	Description
+•	Code
+•	Parameters
+•	Usage example
+•	Dependencies
+•	Tags
+•	Source
+•	Last verified date
+Support copying, sharing and inserting snippets into authorized code files.
+Never store production secrets inside shared snippets.
+88. Troubleshooting knowledge base
+Create a dedicated problem-solution database.
+Fields:
+•	Problem title
+•	Error message
+•	Technology
+•	Application version
+•	Environment
+•	Root cause
+•	Diagnostic steps
+•	Solution
+•	Verification steps
+•	Related commands
+•	Related source files
+•	Related project
+•	Last verified date
+Example categories:
+•	Expo build failures
+•	Gradle errors
+•	Android permissions
+•	PHP hosting issues
+•	MySQL connectivity
+•	SSL configuration
+•	Nginx errors
+•	Python deployment
+•	Windows application errors
+Allow converting resolved bugs and incidents into reusable knowledge articles.
+Require review before publishing confidential client information.
+89. Technical documentation generator
+Generate structured documentation:
+•	README
+•	Project overview
+•	Architecture documentation
+•	API documentation
+•	OpenAPI specification
+•	Database schema documentation
+•	Deployment guide
+•	Installation guide
+•	Configuration guide
+•	Troubleshooting guide
+•	User manual
+•	Handover document
+•	Maintenance guide
+Integrate Apex AI Assistant and Apex PDF Studio.
+Allow exporting documentation as Markdown, HTML and PDF.
+90. Knowledge search
+Support:
+•	Full-text search
+•	Keyword search
+•	Tags
+•	Technology filters
+•	Project filters
+•	Client filters
+•	Code search
+•	Error-message search
+•	Search history
+•	Saved searches
+Use SQLite FTS locally and appropriate indexed search on the backend.
+Optional semantic search through Apex AI Assistant.
+Return relevant source articles and references.
+91. Personal and team knowledge visibility
+Support:
+•	Private article
+•	Personal workspace
+•	Company-wide article
+•	Selected team
+•	Selected project
+•	Selected client portal article
+Enforce access restrictions in the backend.
+Do not expose private documentation through global search results.
+Keep embeddings subject to the same authorization policy as source documents.
+92. Standard operating procedures
+Create reusable SOPs for:
+•	Client onboarding
+•	Project estimation
+•	Requirement collection
+•	Repository creation
+•	Database setup
+•	Development workflow
+•	Code review
+•	Testing
+•	Deployment
+•	Server setup
+•	SSL renewal
+•	Backup verification
+•	Incident response
+•	Project handover
+•	Client offboarding
+Allow SOPs to generate project checklists.
+Track SOP versions and completion records.
+________________________________________
+MODULE 7 – APEX MARKETING STUDIO
+93. Marketing dashboard
+Display:
+•	Active campaigns
+•	Planned campaigns
+•	Scheduled content
+•	Published content
+•	Leads generated
+•	Qualified leads
+•	Campaign expenditure
+•	Conversion rate
+•	Attributed revenue
+•	Content publishing consistency
+Use actual entered or retrieved data.
+Do not invent social media performance metrics.
+94. Marketing strategy workspace
+Allow creating marketing plans.
+Fields:
+•	Business objective
+•	Target audience
+•	Target industry
+•	Service offering
+•	Unique selling proposition
+•	Marketing channel
+•	Campaign period
+•	Budget
+•	Target leads
+•	Target conversions
+•	Key performance indicators
+Initial audience segments:
+•	Interior contractors
+•	Furniture manufacturers
+•	Insurance agencies
+•	Retail businesses
+•	Local businesses
+•	Professional consultants
+•	Startups
+•	Other software companies
+Support custom audience definitions.
+95. Social media content calendar
+Create a professional content planning system.
+Support:
+•	Daily view
+•	Weekly view
+•	Monthly view
+•	Campaign view
+•	Platform filters
+•	Drag-and-drop scheduling
+Platforms:
+•	Instagram
+•	Facebook
+•	LinkedIn
+•	YouTube
+•	X
+•	WhatsApp Business
+•	Business website
+•	Blog
+•	Email newsletter
+Content types:
+•	Image post
+•	Carousel
+•	Reel
+•	Short video
+•	Story
+•	Article
+•	Case study
+•	Portfolio post
+•	Testimonial
+•	Educational content
+•	Service promotion
+Statuses:
+•	Idea
+•	Draft
+•	In Design
+•	Ready
+•	Approved
+•	Scheduled
+•	Published
+•	Cancelled
+Do not mark a post published without actual confirmation or user entry.
+96. AI content generation
+Integrate Apex AI Assistant.
+Support:
+•	Instagram captions
+•	LinkedIn posts
+•	Facebook posts
+•	Blog outlines
+•	Blog articles
+•	Promotional messages
+•	Marketing slogans
+•	Calls to action
+•	Hashtag suggestions
+•	Video scripts
+•	Carousel content
+•	Case studies
+•	Portfolio descriptions
+•	Email campaigns
+Allow selecting:
+•	Brand
+•	Service
+•	Target audience
+•	Tone
+•	Platform
+•	Language
+•	Content length
+•	Marketing objective
+Support English, Hindi and Marathi where the configured model supports them.
+Never fabricate client testimonials, project outcomes or business credentials.
+97. Social media post packages
+Create a reusable daily post generator.
+Each package may contain:
+•	Post topic
+•	Headline
+•	Tagline
+•	Caption
+•	Visual brief
+•	Image generation prompt
+•	Suggested layout
+•	Color palette
+•	Call to action
+•	Hashtags
+•	Platform adaptation
+Allow saving reusable content templates.
+Support a 30-day content calendar.
+Do not claim generated hashtags are currently trending without a genuine current data source.
+98. Marketing asset library
+Organize:
+•	Logos
+•	Brand guidelines
+•	Screenshots
+•	Portfolio images
+•	Application mockups
+•	Website mockups
+•	Social media graphics
+•	Promotional videos
+•	Brochures
+•	Case studies
+•	Testimonials
+•	Service banners
+•	Presentation templates
+Support tags, projects, campaigns and asset versions.
+Integrate Apex Gallery and Apex PDF Studio.
+Require approval before using confidential client screenshots in public marketing.
+99. Brand management
+Support multiple brands.
+Brand fields:
+•	Brand name
+•	Logo
+•	Tagline
+•	Website
+•	Contact details
+•	Primary color
+•	Secondary color
+•	Accent color
+•	Fonts
+•	Brand voice
+•	Target industries
+•	Default calls to action
+Allow reusable brand kits for software consultancy and product-specific marketing.
+100. Campaign management
+Campaign types:
+•	Organic social media
+•	Paid advertisements
+•	Email marketing
+•	Referral campaign
+•	Portfolio campaign
+•	SEO campaign
+•	Product launch
+•	Service promotion
+•	Client retention
+•	Renewal campaign
+Fields:
+•	Campaign name
+•	Channel
+•	Objective
+•	Start date
+•	End date
+•	Budget
+•	Actual spend
+•	Generated leads
+•	Qualified leads
+•	Converted clients
+•	Attributed revenue
+Track attribution method.
+Do not claim causal advertising effectiveness from incomplete attribution records.
+101. Lead capture forms
+Create optional website lead capture forms.
+Support:
+•	Name
+•	Company
+•	Email
+•	Mobile
+•	Service requirement
+•	Budget range
+•	Project description
+•	Preferred contact method
+•	Consent
+Provide:
+•	Embeddable form
+•	Hosted form
+•	Secure webhook
+•	Campaign attribution
+•	UTM parameters
+•	Spam prevention
+•	Duplicate detection
+Store leads directly in Apex CRM.
+Implement rate limiting and appropriate consent handling.
+102. Portfolio and case study manager
+Allow creating:
+•	Website project portfolio
+•	Mobile application portfolio
+•	Software product portfolio
+•	Client case studies
+•	Before-and-after comparisons
+•	Feature showcases
+•	Screenshots
+•	Technology stack descriptions
+•	Business outcome descriptions
+Support exporting approved portfolio data to the business website.
+Require client approval for confidential projects or testimonials.
+Never invent measured business outcomes.
+103. Social media publishing integration
+Evaluate official platform APIs for:
+•	Facebook Pages
+•	Instagram professional accounts
+•	LinkedIn
+•	YouTube
+•	Other supported platforms
+Use authorized OAuth integrations.
+Support scheduling and publishing only where official capabilities permit.
+Fallback:
+•	Prepare post package
+•	Open platform
+•	Copy caption
+•	Share selected image
+•	Let user publish manually
+Do not automate account login through insecure browser scripting.
+Do not bypass platform API limits.
+104. Marketing analytics
+Calculate:
+•	Leads by source
+•	Leads by campaign
+•	Qualified lead rate
+•	Lead conversion rate
+•	Cost per lead
+•	Cost per acquisition
+•	Attributed revenue
+•	Return on advertising spend
+•	Content publishing frequency
+Display missing metrics as unavailable.
+Integrate CRM attribution and Business Hub expenses.
+________________________________________
+MODULE 8 – APEX WEBSITE MONITOR
+105. Continuous monitoring architecture
+Build a genuine persistent Python monitoring engine.
+Monitoring must continue independently of:
+•	Android application lifecycle
+•	Web dashboard availability
+•	User login session
+•	Phone battery state
+•	Phone connectivity
+Use a persistent monitor configuration store.
+Support:
+•	Scheduled checks
+•	Distributed worker architecture when necessary
+•	Check result storage
+•	Retry policies
+•	Incident management
+•	Notification routing
+•	Monitoring status
+•	Heartbeat monitoring
+•	Worker recovery
+Do not rely on Android WorkManager as the primary continuous uptime monitoring engine.
+106. Monitor types
+Support:
+•	HTTP website
+•	HTTPS website
+•	REST API
+•	TCP port
+•	DNS resolution
+•	ICMP ping where authorized and supported
+•	SSL certificate
+•	Domain expiration
+•	Server heartbeat
+•	Background job heartbeat
+•	Keyword check
+•	JSON response check
+•	Multi-step synthetic check
+Monitor only systems the user owns or is authorized to monitor.
+107. Website availability monitoring
+Each website monitor should contain:
+•	Monitor ID
+•	Display name
+•	URL
+•	Client
+•	Project
+•	Environment
+•	Check interval
+•	Timeout
+•	Expected HTTP status
+•	Expected content
+•	Redirect policy
+•	Failure threshold
+•	Recovery threshold
+•	Alert policy
+Provide configurable intervals.
+For example:
+•	1 minute
+•	5 minutes
+•	10 minutes
+•	15 minutes
+•	30 minutes
+•	60 minutes
+Respect infrastructure capacity and destination rate limits.
+108. API health monitoring
+Support:
+•	GET
+•	HEAD
+•	Authorized POST-based health checks
+•	Request headers
+•	Query parameters
+•	Secure authentication references
+•	Expected status
+•	Expected response time
+•	Expected JSON fields
+•	JSON path assertions
+•	Response keyword
+•	Response schema validation
+Default monitors should use read-only or dedicated health endpoints.
+Do not repeatedly invoke business APIs that create records, charge payments or modify production data.
+Protect monitoring credentials.
+109. Response time monitoring
+Measure supported timing information:
+•	Total response time
+•	DNS resolution time
+•	TCP connection time
+•	TLS handshake time
+•	Time to first byte
+•	Response download time
+Provide:
+•	Latest result
+•	Average
+•	Median
+•	95th percentile
+•	Maximum
+•	Minimum
+Distinguish measurement locations.
+Do not compare results from different network locations without context.
+110. Uptime calculation
+Calculate uptime from recorded monitor data.
+Display:
+•	Last 24 hours
+•	Last seven days
+•	Last 30 days
+•	Last 90 days
+•	Custom range
+Distinguish:
+•	Observed successful checks
+•	Observed failed checks
+•	Unknown monitoring periods
+•	Scheduled maintenance
+Do not claim uninterrupted availability between individual checks.
+Document whether uptime is calculated using sampled checks or estimated state duration.
+111. SSL certificate monitoring
+Collect actual certificate information:
+•	Hostname
+•	Certificate subject
+•	Issuer
+•	Valid from
+•	Valid until
+•	Days remaining
+•	Subject alternative names
+•	Chain validation result
+•	Hostname validation result
+Notify before expiry.
+Distinguish:
+•	Expired certificate
+•	Certificate approaching expiry
+•	Untrusted certificate
+•	Hostname mismatch
+•	Retrieval failure
+Do not report a secure connection solely because a certificate exists.
+112. Domain expiration monitoring
+Support domain registry RDAP or other legitimate supported lookup mechanisms.
+Track:
+•	Domain name
+•	Registrar where available
+•	Creation date where available
+•	Expiration date where available
+•	Domain status
+•	Nameservers
+•	Last successful lookup
+•	Lookup source
+Allow manually configured renewal dates.
+Do not assume every domain registry exposes expiration information.
+Distinguish registry expiration from hosting-provider billing renewal dates.
+113. DNS monitoring
+Support:
+•	A records
+•	AAAA records
+•	CNAME
+•	MX
+•	TXT
+•	NS
+•	SOA
+•	CAA
+Provide:
+•	Current records
+•	Expected records
+•	Change history
+•	Resolution failures
+•	Configurable resolver
+•	DNS propagation observations from available locations
+Notify on unexpected changes.
+Avoid claiming global DNS propagation from a single resolver.
+114. Heartbeat monitoring
+Allow approved scheduled jobs and services to report heartbeats.
+Examples:
+•	Database backup completed
+•	Nightly cron job completed
+•	Report generation completed
+•	Synchronization completed
+•	Scheduled import completed
+•	Background worker available
+Create unique authenticated heartbeat endpoints.
+Support expected heartbeat interval and grace period.
+Prevent one job from impersonating another.
+Never include heartbeat credentials in public dashboard URLs.
+115. Incident management
+Create incidents when configured failure criteria are met.
+Incident fields:
+•	Incident ID
+•	Related monitor
+•	Client
+•	Project
+•	Start time
+•	Detection time
+•	Severity
+•	Status
+•	Assigned person
+•	Observed symptoms
+•	Root cause
+•	Resolution notes
+•	Recovery time
+•	Duration estimate
+Statuses:
+•	Open
+•	Investigating
+•	Identified
+•	Monitoring
+•	Resolved
+•	Closed
+Provide incident timeline.
+Link incidents to project bugs, server logs and knowledge articles.
+116. Monitoring alert engine
+Notify through approved channels:
+•	Android notification
+•	Email
+•	Telegram bot integration where configured
+•	Authorized WhatsApp Business integration
+•	Webhook
+•	Apex Automate
+•	Apex Planner
+Support:
+•	Severity filters
+•	Alert cooldown
+•	Consecutive failures
+•	Recovery notification
+•	Maintenance windows
+•	Escalation policy
+•	Notification grouping
+Prevent notification storms.
+117. Maintenance windows
+Allow users to schedule planned maintenance.
+Fields:
+•	Monitor or monitor group
+•	Start time
+•	End time
+•	Reason
+•	Client
+•	Project
+•	Notification suppression policy
+Continue recording monitoring results where appropriate.
+Mark planned maintenance separately.
+Do not silently exclude downtime from reports without a documented policy.
+118. Client status pages
+Create optional public or private status pages.
+Display approved information:
+•	Website status
+•	API status
+•	Service availability
+•	Active incidents
+•	Maintenance notices
+•	Historical uptime
+Provide:
+•	Custom branding
+•	Client-specific status page
+•	Private access
+•	Public access where explicitly configured
+Never expose:
+•	Internal IP addresses
+•	Server credentials
+•	Private logs
+•	Internal infrastructure details
+•	Confidential API responses
+119. Monitoring network security
+Protect the monitoring engine against server-side request forgery.
+Requirements:
+•	Validate URLs.
+•	Restrict supported protocols.
+•	Validate DNS results.
+•	Validate redirect destinations.
+•	Block cloud metadata endpoints.
+•	Block unauthorized internal network destinations.
+•	Enforce destination allowlists where appropriate.
+•	Limit request duration and response size.
+•	Restrict configurable ports.
+•	Apply per-company resource limits.
+•	Protect against DNS rebinding.
+Allow private-network monitoring only through a separately configured trusted worker or explicitly authorized deployment with appropriate network restrictions.
+Do not turn the monitoring service into an unrestricted network proxy.
+________________________________________
+ADDITIONAL SHARED BUSINESS MODULES
+120. Support desk
+Create an integrated client support system.
+Ticket fields:
+•	Ticket number
+•	Client
+•	Project
+•	Subject
+•	Description
+•	Category
+•	Severity
+•	Priority
+•	Assigned developer
+•	SLA target
+•	Created date
+•	Response date
+•	Resolution date
+•	Status
+•	Attachments
+Support:
+•	New
+•	Assigned
+•	Investigating
+•	Waiting for Client
+•	In Progress
+•	Resolved
+•	Closed
+Allow clients to submit tickets through the optional portal.
+Track support hours against maintenance contracts.
+121. Client portal
+Provide a separate restricted web experience.
+Client capabilities:
+•	View own projects
+•	View approved milestones
+•	View selected progress updates
+•	Review quotations
+•	Approve proposals
+•	Review change requests
+•	Download authorized invoices
+•	View payment status
+•	Submit support tickets
+•	Download approved deliverables
+•	View approved service status
+Do not expose internal costs, profit margins, developer credentials, private source code or unrelated clients.
+Use separately enforced client-level authorization.
+122. Document management
+Integrate Apex PDF Studio.
+Organize:
+•	Quotations
+•	Proposals
+•	Contracts
+•	Invoices
+•	Receipts
+•	Project requirements
+•	Technical documentation
+•	Client approvals
+•	Support documents
+•	Reports
+•	Handover documents
+Support:
+•	Folders
+•	Tags
+•	Versions
+•	Search
+•	Confidential classification
+•	Access permissions
+•	Download history
+Store documents outside ordinary database rows.
+Use secure, authorized download endpoints.
+123. Universal activity timeline
+Create a unified activity timeline.
+Record relevant events:
+•	Lead created
+•	Client contacted
+•	Quotation sent
+•	Quotation accepted
+•	Project created
+•	Task completed
+•	Bug resolved
+•	Build completed
+•	Deployment completed
+•	Invoice issued
+•	Payment recorded
+•	Incident detected
+•	Incident resolved
+•	Backup verified
+•	Campaign published
+Provide filters by company, client, project, module, user and date.
+Do not expose sensitive event details to unauthorized users.
+124. Global search
+Create universal search across:
+•	Clients
+•	Leads
+•	Quotations
+•	Projects
+•	Tasks
+•	Bugs
+•	Invoices
+•	Expenses
+•	Servers
+•	Websites
+•	Incidents
+•	Documents
+•	Knowledge articles
+•	Code snippets
+•	Marketing campaigns
+•	Support tickets
+Support:
+•	Search suggestions
+•	Fuzzy search
+•	Category filters
+•	Date filters
+•	Recent searches
+•	Saved filters
+Apply access controls before returning results.
+125. Universal quick-add
+Provide a global quick-create menu.
+Options:
+•	Client
+•	Lead
+•	Follow-up
+•	Quotation
+•	Project
+•	Task
+•	Bug
+•	Invoice
+•	Payment
+•	Expense
+•	Server
+•	Website monitor
+•	Knowledge article
+•	Code snippet
+•	Marketing post
+•	Campaign
+•	Support ticket
+Support natural-language creation through Apex AI Assistant.
+Show interpreted values before saving important records.
+126. Business command palette
+Provide searchable commands such as:
+business dashboard
+clients list
+clients search
+leads pipeline
+leads followups
+projects active
+projects overdue
+projects profitability
+finance revenue
+finance outstanding
+finance expenses
+servers status
+servers ssh
+servers backups
+code projects
+code git
+monitor status
+monitor incidents
+knowledge search
+marketing calendar
+renewals upcoming
+reports monthly
+Use registered command handlers.
+Do not interpret arbitrary command text as shell execution.
+________________________________________
+AI AND AUTOMATION
+127. Apex AI Business Assistant
+Integrate Apex AI Assistant as an optional intelligence layer.
+Support natural-language requests such as:
+Which clients have outstanding payments?
+
+Which projects are overdue?
+
+Summarize my business performance this month.
+
+What subscriptions renew next month?
+
+Which project has the lowest contribution margin?
+
+Prepare a quotation for a React Native application.
+
+Create a development plan from this client's requirements.
+
+Analyze this Nginx error log.
+
+Summarize all currently open incidents.
+
+Prepare a 30-day Instagram content calendar.
+
+Find the solution I previously saved for this Gradle error.
+Retrieve actual authorized business records.
+Use deterministic calculations for monetary and statistical results.
+Do not fabricate clients, transactions or infrastructure status.
+128. Specialized AI agents
+Provide optional agent configurations:
+•	Sales Assistant
+•	Client Follow-up Assistant
+•	Project Planning Assistant
+•	Software Architect
+•	Coding Assistant
+•	Code Reviewer
+•	DevOps Assistant
+•	Infrastructure Monitoring Assistant
+•	Financial Reporting Assistant
+•	Knowledge Assistant
+•	Marketing Assistant
+•	Support Assistant
+Each agent should have:
+•	Allowed tools
+•	Allowed data scope
+•	Preferred model
+•	Execution limit
+•	Cost budget
+•	Approval policy
+•	Execution history
+Use Apex AI Assistant's existing agent framework.
+Do not create unrestricted duplicate agent engines.
+129. Apex Automate workflows
+Provide reusable automation templates.
+Examples:
+Lead follow-up
+•	New lead created
+•	Schedule follow-up
+•	Notify assigned person
+•	Prepare communication draft
+Quotation follow-up
+•	Quotation sent
+•	Wait configured duration
+•	Check quotation status
+•	Create follow-up if no response
+Project onboarding
+•	Quotation accepted
+•	Create project draft
+•	Generate onboarding checklist
+•	Assign approved tasks
+•	Prepare advance invoice draft
+Project milestone billing
+•	Milestone completed
+•	Verify client approval
+•	Prepare invoice draft
+•	Notify business owner
+Overdue payment
+•	Invoice due date passed
+•	Verify outstanding balance
+•	Create follow-up task
+•	Prepare payment reminder
+Infrastructure failure
+•	Monitor failure threshold reached
+•	Create incident
+•	Notify responsible developer
+•	Link relevant troubleshooting article
+SSL renewal
+•	Certificate approaching expiry
+•	Create renewal reminder
+•	Notify responsible person
+•	Track resolution
+Monthly financial review
+•	First day of month
+•	Retrieve previous month's records
+•	Generate financial summary
+•	Retrieve upcoming renewals
+•	Prepare review report
+Development build
+•	Approved build completes
+•	Verify artifact
+•	Transfer through Apex Connect
+•	Update project build history
+Require approval before enabling sensitive workflows.
+Use idempotency keys to prevent duplicate invoices, tasks and incidents.
+130. Daily business briefing
+Create a configurable daily briefing.
+Display:
+•	Today's client follow-ups
+•	New leads
+•	Quotations awaiting response
+•	Project deadlines
+•	Overdue tasks
+•	Open bugs
+•	Pending approvals
+•	Upcoming invoice payments
+•	Upcoming expenses
+•	Infrastructure health
+•	Active incidents
+•	SSL and domain renewals
+•	Scheduled marketing content
+Allow generating briefing through Apex AI Assistant.
+Use Apex Automate for supported scheduled delivery.
+Include data freshness and unavailable sources.
+________________________________________
+DATABASE AND BACKEND
+131. MySQL database architecture
+Create a normalized multi-tenant relational database.
+Use MySQL InnoDB, foreign keys, appropriate indexes and transactional operations.
+Identity and companies
+•	users
+•	companies
+•	company_members
+•	roles
+•	permissions
+•	role_permissions
+•	member_roles
+•	devices
+•	refresh_tokens
+•	user_preferences
+•	audit_logs
+CRM
+•	clients
+•	client_contacts
+•	leads
+•	lead_sources
+•	lead_activities
+•	opportunities
+•	pipeline_stages
+•	followups
+•	communication_records
+•	service_catalogue
+•	quotations
+•	quotation_items
+•	quotation_versions
+•	quotation_approvals
+•	contracts
+•	contract_services
+Project management
+•	projects
+•	project_members
+•	project_requirements
+•	project_features
+•	project_status_history
+•	project_milestones
+•	tasks
+•	task_dependencies
+•	task_checklists
+•	task_comments
+•	sprints
+•	sprint_tasks
+•	bugs
+•	bug_comments
+•	change_requests
+•	test_suites
+•	test_cases
+•	test_executions
+•	timesheets
+•	project_releases
+•	project_deliverables
+Finance
+•	invoices
+•	invoice_items
+•	invoice_taxes
+•	invoice_sequences
+•	credit_notes
+•	payments
+•	payment_allocations
+•	income_records
+•	expenses
+•	expense_categories
+•	vendors
+•	vendor_payables
+•	recurring_transactions
+•	subscriptions
+•	subscription_renewals
+•	financial_targets
+•	project_cost_allocations
+•	financial_forecasts
+Infrastructure
+•	servers
+•	server_credentials_references
+•	server_services
+•	server_metric_samples
+•	server_alert_rules
+•	server_log_sources
+•	server_backups
+•	backup_verifications
+•	server_config_versions
+•	database_servers
+•	hosting_accounts
+•	infrastructure_project_mappings
+•	deployments
+•	deployment_steps
+•	deployment_history
+Development
+•	code_workspaces
+•	repositories
+•	repository_accounts
+•	build_definitions
+•	build_executions
+•	build_artifacts
+•	code_review_records
+•	development_environments
+•	api_collection_references
+Knowledge
+•	knowledge_collections
+•	knowledge_articles
+•	article_versions
+•	knowledge_tags
+•	article_tag_mappings
+•	code_snippets
+•	troubleshooting_records
+•	documentation_templates
+•	sop_templates
+•	sop_steps
+Marketing
+•	brands
+•	marketing_campaigns
+•	marketing_channels
+•	marketing_assets
+•	content_calendar
+•	content_posts
+•	social_account_references
+•	publishing_history
+•	campaign_expenses
+•	campaign_attributions
+•	lead_capture_forms
+•	portfolio_records
+•	case_studies
+Monitoring
+•	monitors
+•	monitor_groups
+•	monitor_configurations
+•	monitor_check_results
+•	monitor_state_history
+•	monitor_workers
+•	ssl_certificates
+•	domain_records
+•	dns_snapshots
+•	heartbeat_monitors
+•	incidents
+•	incident_events
+•	maintenance_windows
+•	alert_rules
+•	alert_deliveries
+•	status_pages
+Support and shared modules
+•	support_tickets
+•	support_comments
+•	support_sla_policies
+•	document_records
+•	document_versions
+•	document_permissions
+•	notifications
+•	reminders
+•	business_events
+•	outbox_events
+•	automation_references
+•	synchronization_changes
+•	deletion_tombstones
+•	backup_records
+Use company_id on tenant-owned records where appropriate.
+Enforce consistent company ownership across foreign-key relationships.
+Use DECIMAL for monetary values.
+Use unique constraints for identifiers, invoice numbers and idempotency keys.
+Store UTC timestamps and preserve timezone semantics for scheduled business activities.
+132. Android Room database
+Maintain a local database containing authorized mobile data.
+Support:
+•	Cached clients
+•	Leads
+•	Quotations
+•	Projects
+•	Tasks
+•	Bugs
+•	Invoices
+•	Payments
+•	Expenses
+•	Knowledge articles
+•	Marketing calendar
+•	Server summaries
+•	Monitoring summaries
+•	Notifications
+•	Pending synchronization operations
+Do not download unnecessary historical monitoring data.
+Use paging and incremental synchronization.
+Keep credentials outside ordinary Room tables.
+133. Offline-first synchronization
+Implement a persistent synchronization engine.
+Support:
+•	Offline record creation
+•	Offline editing
+•	Local drafts
+•	Synchronization queue
+•	Incremental server changes
+•	Record revisions
+•	Tombstones
+•	Idempotency
+•	Conflict detection
+•	Retry
+•	Synchronization diagnostics
+Use client-generated UUIDs for offline records.
+Use authoritative server revisions.
+Do not rely solely on timestamps for conflict resolution.
+Financial records, invoice numbering, project approvals and other critical records must use explicit business conflict policies.
+Do not silently apply last-write-wins to payment allocations or issued invoices.
+134. REST API conventions
+Use versioned endpoints:
+/api/v1/
+Standard successful response:
+{
+  "success": true,
+  "message": "Operation completed",
+  "data": {},
+  "meta": {
+    "requestId": "uuid"
+  }
+}
+Standard error response:
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid request",
+    "details": {}
+  }
+}
+Use appropriate HTTP status codes.
+Support:
+•	Pagination
+•	Sorting
+•	Filtering
+•	Search
+•	Field validation
+•	Rate limiting
+•	Request correlation
+•	Idempotency keys
+•	API versioning
+Do not expose SQL errors or stack traces in production responses.
+135. Authentication API
+Implement:
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+POST /api/v1/auth/refresh
+POST /api/v1/auth/password/change
+POST /api/v1/auth/password/reset/request
+POST /api/v1/auth/password/reset/confirm
+GET  /api/v1/auth/me
+GET  /api/v1/auth/sessions
+DELETE /api/v1/auth/sessions/{id}
+Use:
+•	Secure password hashing
+•	Short-lived access tokens
+•	Refresh token rotation
+•	Refresh token reuse detection
+•	Device registration
+•	Session revocation
+•	Optional TOTP MFA
+•	Rate limiting
+Protect Android tokens using secure platform storage.
+For web authentication, use an appropriate secure cookie and CSRF protection architecture.
+136. Company and CRM APIs
+Implement endpoint families:
+GET/POST /api/v1/companies
+GET/PATCH /api/v1/companies/{id}
+
+GET/POST /api/v1/clients
+GET/PATCH /api/v1/clients/{id}
+GET /api/v1/clients/{id}/overview
+
+GET/POST /api/v1/leads
+GET/PATCH /api/v1/leads/{id}
+POST /api/v1/leads/{id}/convert
+
+GET/POST /api/v1/opportunities
+POST /api/v1/opportunities/{id}/change-stage
+
+GET/POST /api/v1/followups
+POST /api/v1/followups/{id}/complete
+
+GET/POST /api/v1/quotations
+POST /api/v1/quotations/{id}/submit
+POST /api/v1/quotations/{id}/approve
+POST /api/v1/quotations/{id}/revise
+
+GET/POST /api/v1/contracts
+Apply tenant and record-level authorization to every operation.
+137. Project APIs
+Implement:
+GET/POST /api/v1/projects
+GET/PATCH /api/v1/projects/{id}
+GET /api/v1/projects/{id}/overview
+GET /api/v1/projects/{id}/profitability
+
+GET/POST /api/v1/tasks
+GET/PATCH /api/v1/tasks/{id}
+POST /api/v1/tasks/{id}/complete
+
+GET/POST /api/v1/milestones
+POST /api/v1/milestones/{id}/approve
+
+GET/POST /api/v1/sprints
+GET/POST /api/v1/bugs
+GET/POST /api/v1/change-requests
+GET/POST /api/v1/timesheets
+GET/POST /api/v1/test-cases
+GET/POST /api/v1/releases
+Use transactional project lifecycle operations.
+138. Finance APIs
+Implement:
+GET/POST /api/v1/invoices
+GET /api/v1/invoices/{id}
+POST /api/v1/invoices/{id}/issue
+POST /api/v1/invoices/{id}/cancel
+
+GET/POST /api/v1/payments
+POST /api/v1/payments/{id}/allocate
+POST /api/v1/payments/{id}/reverse
+
+GET/POST /api/v1/expenses
+GET/POST /api/v1/subscriptions
+GET/POST /api/v1/vendors
+
+GET /api/v1/finance/summary
+GET /api/v1/finance/receivables
+GET /api/v1/finance/cashflow
+GET /api/v1/finance/forecast
+GET /api/v1/finance/profitability
+GET /api/v1/finance/renewals
+Do not provide unrestricted deletion of issued financial records.
+Use documented correction and reversal workflows.
+139. Infrastructure and monitoring APIs
+Implement:
+GET/POST /api/v1/servers
+GET/PATCH /api/v1/servers/{id}
+GET /api/v1/servers/{id}/metrics
+GET /api/v1/servers/{id}/services
+GET /api/v1/servers/{id}/backups
+
+POST /api/v1/servers/{id}/approved-actions
+
+GET/POST /api/v1/monitors
+GET/PATCH /api/v1/monitors/{id}
+GET /api/v1/monitors/{id}/history
+POST /api/v1/monitors/{id}/check
+
+GET /api/v1/incidents
+POST /api/v1/incidents/{id}/acknowledge
+POST /api/v1/incidents/{id}/resolve
+
+GET /api/v1/certificates
+GET /api/v1/domains
+GET/POST /api/v1/maintenance-windows
+Sensitive infrastructure operations must use separately authenticated, narrowly scoped execution services.
+Never accept arbitrary shell command strings through approved-actions.
+140. Knowledge and marketing APIs
+Implement:
+GET/POST /api/v1/knowledge/articles
+GET/PATCH /api/v1/knowledge/articles/{id}
+GET /api/v1/knowledge/search
+GET/POST /api/v1/knowledge/snippets
+GET/POST /api/v1/knowledge/troubleshooting
+
+GET/POST /api/v1/marketing/campaigns
+GET/POST /api/v1/marketing/content
+GET/POST /api/v1/marketing/assets
+GET /api/v1/marketing/calendar
+GET /api/v1/marketing/analytics
+
+POST /api/v1/public/leads/{formId}
+Protect public lead forms with validation, rate limiting and spam controls.
+141. Synchronization and reporting APIs
+Implement:
+GET /api/v1/sync/changes
+POST /api/v1/sync/push
+POST /api/v1/sync/acknowledge
+GET /api/v1/sync/status
+
+GET /api/v1/dashboard/overview
+GET /api/v1/reports/sales
+GET /api/v1/reports/projects
+GET /api/v1/reports/finance
+GET /api/v1/reports/monitoring
+GET /api/v1/reports/marketing
+Use server-side filtering and access controls.
+Large report generation may use authenticated background jobs.
+________________________________________
+SECURITY AND INFRASTRUCTURE
+142. API security
+Implement:
+•	HTTPS
+•	JWT validation
+•	Secure refresh token rotation
+•	Password hashing
+•	Role-based access control
+•	Tenant isolation
+•	Resource ownership validation
+•	Prepared mysqli statements
+•	Input validation
+•	Output encoding
+•	CSRF protection where applicable
+•	Strict CORS configuration
+•	Rate limiting
+•	Brute-force protection
+•	Secure file uploads
+•	Request size limits
+•	Security audit logs
+•	Webhook signature validation
+•	Idempotency
+•	Dependency scanning
+Prevent:
+•	SQL injection
+•	XSS
+•	Broken access control
+•	IDOR
+•	SSRF
+•	Path traversal
+•	Command injection
+•	Credential exposure
+•	Unauthorized tenant access
+Do not trust company IDs, user IDs or role claims supplied by clients without server-side verification.
+143. Credential architecture
+Integrate Apex Vault for:
+•	SSH credentials
+•	VPS passwords
+•	API keys
+•	Git tokens
+•	Hosting credentials
+•	Database credentials
+•	OAuth secrets
+•	Deployment credentials
+Use opaque credential references where possible.
+Separate:
+•	User-operated SSH sessions
+•	Read-only monitoring credentials
+•	Automated backup credentials
+•	Deployment credentials
+Unattended monitoring should use dedicated least-privilege service credentials configured through a protected server-side secret store.
+Do not keep Apex Vault unlocked to perform automated monitoring.
+Never expose raw secrets to AI models.
+144. Server execution security
+Automated server actions must use an approved action registry.
+Examples:
+server.metrics.collect
+server.service.status
+server.service.restart
+server.backup.start
+server.backup.verify
+deployment.status
+deployment.approved.execute
+Every action must define:
+•	Allowed target
+•	Required permission
+•	Parameter schema
+•	Confirmation policy
+•	Execution timeout
+•	Output limit
+•	Audit requirement
+Prefer server-side fixed scripts or restricted commands.
+Do not use arbitrary user input to construct shell commands.
+Never expose root-level operations through unrestricted network APIs.
+145. Monitoring service security
+Run the monitoring service under a restricted service account.
+Implement:
+•	Network destination restrictions
+•	Job authorization
+•	Tenant quotas
+•	Worker concurrency limits
+•	Request timeout
+•	Response-size limits
+•	Credential encryption
+•	Secret redaction
+•	Secure logs
+•	Worker heartbeat
+•	Persistent job state
+•	Graceful shutdown
+•	Recovery after restart
+Separate untrusted HTTP checks from privileged infrastructure operations.
+146. Data security and privacy
+Protect:
+•	Client contact information
+•	Quotations
+•	Contracts
+•	Financial records
+•	Source code
+•	Server credentials
+•	Monitoring authentication
+•	Business documents
+•	Private knowledge
+•	Marketing drafts
+Implement:
+•	Encryption in transit
+•	Appropriate encryption at rest
+•	Secure mobile caches
+•	Optional biometric application lock
+•	Sensitive-screen protection
+•	Redacted notifications
+•	Access history
+•	Data export
+•	Data retention controls
+Do not automatically upload confidential business content to AI providers.
+147. Audit history
+Record:
+•	Authentication events
+•	Permission changes
+•	Client creation
+•	Quotation approvals
+•	Invoice issuance
+•	Payment recording
+•	Financial corrections
+•	Project status changes
+•	Infrastructure actions
+•	Deployment approvals
+•	Backup operations
+•	Monitoring configuration changes
+•	Document access
+•	Data exports
+Include:
+•	User
+•	Company
+•	Operation
+•	Resource
+•	Timestamp
+•	Request ID
+•	Relevant changed fields
+•	Result
+Never include plaintext passwords or tokens.
+Protect audit records from unauthorized modification.
+148. Backup and disaster recovery
+Support:
+•	MySQL database backup
+•	Business document backup
+•	Knowledge base backup
+•	Mobile metadata backup
+•	Configuration backup
+•	Monitoring configuration backup
+•	Encrypted portable exports
+Provide:
+•	Backup schedule
+•	Retention policy
+•	Backup verification
+•	Restoration test
+•	Recovery documentation
+Integrate Apex Backup where available.
+Do not treat local synchronization as an independent backup.
+________________________________________
+USER EXPERIENCE
+149. Professional UI design
+Create a premium business-oriented dark interface.
+Default palette:
+•	Background: #080C14
+•	Surface: #0F172A
+•	Elevated surface: #111827
+•	Secondary surface: #1E293B
+•	Primary accent: #00D9FF
+•	Secondary accent: #7C3AED
+•	Success: #22C55E
+•	Warning: #F59E0B
+•	Error: #EF4444
+•	Primary text: #F8FAFC
+•	Secondary text: #94A3B8
+•	Border: #243244
+Use:
+•	Professional dashboard cards
+•	Compact data tables
+•	Kanban boards
+•	Timeline views
+•	Calendar views
+•	Charts
+•	Progress indicators
+•	Server health gauges
+•	Code editor panels
+•	Search interfaces
+•	Responsive navigation
+•	Adaptive layouts
+Typography:
+•	Inter or Roboto for general UI
+•	JetBrains Mono for code and technical data
+Support dark, light, AMOLED, Material You and custom themes.
+Provide accessible contrast, keyboard navigation, TalkBack, large text and reduced motion.
+150. Web administration dashboard
+The web dashboard must support:
+•	Executive business overview
+•	CRM pipeline
+•	Client management
+•	Quotation editor
+•	Project Kanban
+•	Gantt-style timeline
+•	Financial tables
+•	Invoice management
+•	Server health
+•	Monitoring history
+•	Incident management
+•	Knowledge editor
+•	Marketing calendar
+•	Team management
+•	Role management
+•	Audit history
+•	Reports
+•	Company settings
+Use desktop space efficiently.
+Provide resizable tables, saved filters, column visibility and export actions.
+151. Android widgets
+Create privacy-configurable widgets:
+•	Business summary
+•	Today's follow-ups
+•	Active projects
+•	Outstanding payments
+•	Server health
+•	Website uptime
+•	Open incidents
+•	Upcoming renewals
+•	Marketing calendar
+•	Daily business briefing
+Do not display confidential financial amounts or client details on widgets unless explicitly enabled.
+152. Reports and visualization
+Provide:
+•	Revenue trend
+•	Expense trend
+•	Cash-flow trend
+•	Lead funnel
+•	Pipeline distribution
+•	Project progress
+•	Project contribution
+•	Client revenue distribution
+•	Task completion
+•	Bug severity distribution
+•	Server utilization
+•	Website response times
+•	Uptime history
+•	Marketing conversions
+Every report must use actual records.
+Display the calculation period, filters and metric definition.
+________________________________________
+APEX ECOSYSTEM INTEGRATION
+153. Integration with existing Apex applications
+Integrate through versioned capability contracts.
+Apex Core SDK
+Shared infrastructure and secure IPC.
+Apex Vault
+Protected credential references.
+Apex DevKit
+API testing, SQL utilities and technical diagnostics.
+Apex AI Assistant
+Natural-language queries, coding assistance, summaries and agents.
+Apex Automate
+Scheduled and event-driven workflows.
+Apex Planner
+Tasks, reminders, deadlines and focus sessions.
+Apex Connect
+Windows workspaces, approved builds and file transfers.
+Apex Invoice
+Authoritative invoices and payment associations.
+Apex Finance
+Authorized business financial summaries.
+Apex Mail
+Communication history and approved email drafts.
+Apex Dialer
+Client call notes and follow-up reminders.
+Apex PDF Studio
+Proposals, quotations, technical reports and document processing.
+Apex Scanner
+Receipt and document capture.
+Apex File Explorer
+Authorized project files and business documents.
+Apex Gallery
+Portfolio images and marketing assets.
+Apex Backup
+Encrypted backups and disaster recovery.
+Apex Launcher
+Business commands and shortcuts.
+Apex Control Center
+Business application status and non-sensitive summaries.
+Do not require all Apex applications to be installed.
+Discover available capabilities dynamically.
+154. Data ownership rules
+Define one authoritative owner for each record type.
+Examples:
+•	Apex Business Studio owns clients, leads, contracts and business projects.
+•	Apex Invoice or the shared invoice backend owns issued invoices.
+•	Apex Business Hub owns business expenses and financial reporting.
+•	Apex Vault owns protected credentials.
+•	Apex Planner owns personal reminders and focus sessions.
+•	Apex Automate owns cross-application automation workflows.
+•	Apex Website Monitor owns monitor check results and incidents.
+•	Apex Connect owns device pairing and remote workstation permissions.
+Do not create conflicting copies that can be independently edited.
+Use shared APIs, references and synchronization contracts.
+________________________________________
+PROJECT STRUCTURE
+155. Complete repository structure
+Create a modular monorepo:
+ApexBusinessStudio/
+├── android/
+│   ├── app/
+│   ├── core/
+│   │   ├── common/
+│   │   ├── model/
+│   │   ├── database/
+│   │   ├── network/
+│   │   ├── security/
+│   │   ├── designsystem/
+│   │   ├── sync/
+│   │   └── sdk-integration/
+│   ├── feature/
+│   │   ├── dashboard/
+│   │   ├── crm/
+│   │   ├── clients/
+│   │   ├── leads/
+│   │   ├── quotations/
+│   │   ├── contracts/
+│   │   ├── servers/
+│   │   ├── ssh/
+│   │   ├── sftp/
+│   │   ├── codeeditor/
+│   │   ├── git/
+│   │   ├── projects/
+│   │   ├── kanban/
+│   │   ├── milestones/
+│   │   ├── bugs/
+│   │   ├── timesheets/
+│   │   ├── finance/
+│   │   ├── invoices/
+│   │   ├── expenses/
+│   │   ├── subscriptions/
+│   │   ├── knowledge/
+│   │   ├── snippets/
+│   │   ├── marketing/
+│   │   ├── campaigns/
+│   │   ├── monitoring/
+│   │   ├── incidents/
+│   │   ├── support/
+│   │   ├── reports/
+│   │   ├── automation/
+│   │   ├── integrations/
+│   │   └── settings/
+│   ├── services/
+│   └── widgets/
+├── web/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── features/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── stores/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   └── themes/
+│   └── public/
+├── backend-php/
+│   ├── public/
+│   ├── api/v1/
+│   │   ├── auth/
+│   │   ├── companies/
+│   │   ├── crm/
+│   │   ├── projects/
+│   │   ├── finance/
+│   │   ├── servers/
+│   │   ├── monitoring/
+│   │   ├── knowledge/
+│   │   ├── marketing/
+│   │   ├── support/
+│   │   ├── reports/
+│   │   └── sync/
+│   ├── config/
+│   ├── middleware/
+│   ├── services/
+│   ├── repositories/
+│   ├── validators/
+│   ├── helpers/
+│   ├── migrations/
+│   ├── storage/
+│   └── tests/
+├── monitoring-python/
+│   ├── app/
+│   ├── checks/
+│   │   ├── http/
+│   │   ├── api/
+│   │   ├── tcp/
+│   │   ├── dns/
+│   │   ├── ssl/
+│   │   ├── domain/
+│   │   └── heartbeat/
+│   ├── collectors/
+│   ├── scheduler/
+│   ├── workers/
+│   ├── incidents/
+│   ├── notifications/
+│   ├── security/
+│   └── tests/
+├── client-portal/
+├── database/
+│   ├── migrations/
+│   ├── seeds/
+│   ├── views/
+│   └── schema/
+├── protocol/
+├── deployment/
+│   ├── nginx/
+│   ├── systemd/
+│   ├── scripts/
+│   └── docker-optional/
+├── integration-tests/
+├── security-tests/
+├── docs/
+└── .github/workflows/
+Implement practical module boundaries.
+Do not create unnecessary empty Gradle modules or projects merely to match this structure.
+________________________________________
+TESTING AND IMPLEMENTATION
+156. Testing requirements
+Implement automated tests for:
+•	Authentication
+•	Company isolation
+•	Role permissions
+•	Client creation
+•	Lead conversion
+•	Quotation approval
+•	Project creation
+•	Task dependencies
+•	Milestone completion
+•	Invoice numbering
+•	GST calculations
+•	Payment allocation
+•	Outstanding balance
+•	Recurring billing
+•	Expense allocation
+•	Project profitability
+•	Cash-flow forecasting
+•	Offline synchronization
+•	Financial conflicts
+•	SSH host verification
+•	Server action authorization
+•	Monitoring retries
+•	Incident deduplication
+•	SSL expiration
+•	Domain lookup failures
+•	Monitoring worker recovery
+•	SSRF protection
+•	Command injection prevention
+•	Knowledge access permissions
+•	Marketing attribution
+•	Webhook signatures
+•	Backup restoration
+•	Client portal isolation
+Use synthetic client records, financial data and credentials.
+Do not run destructive tests against live production infrastructure.
+157. Performance requirements
+Design for a growing small software agency.
+Support:
+•	Thousands of clients
+•	Thousands of leads
+•	Thousands of projects
+•	Tens of thousands of tasks
+•	Long-term financial history
+•	Large knowledge collections
+•	Multiple registered servers
+•	Large monitoring result history
+Implement:
+•	Pagination
+•	Indexed database queries
+•	Efficient joins
+•	Cached aggregates where safe
+•	Incremental synchronization
+•	Monitoring data retention
+•	Downsampling
+•	Background report generation
+•	Bounded queues
+•	Lazy feature initialization
+Benchmark actual performance before claiming scalability.
+158. Continuous integration
+Create GitHub Actions workflows for:
+•	Android builds
+•	Android unit tests
+•	Android lint
+•	React builds
+•	TypeScript validation
+•	PHP syntax checks
+•	PHP API tests
+•	Python tests
+•	Database migration tests
+•	API contract tests
+•	Security scans
+•	Secret scanning
+•	Dependency audits
+•	APK generation
+•	AAB generation
+•	Web deployment artifacts
+•	Monitoring service release artifacts
+Protect signing keys and deployment credentials.
+Production deployments must require explicit authorization.
+159. Implementation roadmap
+Phase 0 – Architecture
+•	Inspect Apex Core SDK and existing Apex applications.
+•	Establish data ownership.
+•	Define multi-company architecture.
+•	Define authentication and permissions.
+•	Create database ER diagram.
+•	Define REST API contracts.
+•	Create security threat model.
+•	Establish Android and web design systems.
+Phase 1 – Business foundation and CRM
+•	Company management
+•	Authentication
+•	Role management
+•	Android dashboard
+•	Web dashboard
+•	Client management
+•	Lead management
+•	Sales pipeline
+•	Follow-ups
+•	Service catalogue
+Phase 2 – Quotations and projects
+•	Quotation builder
+•	Proposal templates
+•	Lead conversion
+•	Project management
+•	Tasks
+•	Kanban
+•	Milestones
+•	Project activity
+•	Document associations
+Phase 3 – Business Hub
+•	Invoice integration
+•	Payment tracking
+•	Expense management
+•	Recurring subscriptions
+•	Outstanding receivables
+•	Renewal management
+•	Project profitability
+•	Financial reporting
+Phase 4 – Website Monitor
+•	Python monitoring engine
+•	Website checks
+•	API health checks
+•	SSL monitoring
+•	Domain monitoring
+•	Incident management
+•	Alerts
+•	Maintenance windows
+Phase 5 – Server Manager
+•	Infrastructure registry
+•	Secure SSH
+•	Server metrics
+•	Service inspection
+•	Log viewer
+•	SFTP
+•	Backup management
+•	Authorized maintenance actions
+Phase 6 – Code Studio
+•	Mobile code editor
+•	File workspace
+•	Git integration
+•	Code diff
+•	Terminal integration
+•	API tools
+•	Apex Connect build integration
+Phase 7 – Knowledge Base
+•	Documentation editor
+•	Code snippets
+•	Troubleshooting records
+•	Full-text search
+•	Documentation templates
+•	Standard operating procedures
+Phase 8 – Marketing Studio
+•	Marketing calendar
+•	Campaigns
+•	Brand kits
+•	Asset library
+•	Lead capture
+•	Content creation
+•	Campaign attribution
+•	Portfolio management
+Phase 9 – Support and collaboration
+•	Support desk
+•	Client portal
+•	Team collaboration
+•	Project approvals
+•	SLA tracking
+•	Client notifications
+Phase 10 – AI and automation
+•	Apex AI Assistant
+•	Apex Automate
+•	Business briefing
+•	Natural-language commands
+•	Smart follow-ups
+•	Workflow templates
+•	Knowledge-assisted debugging
+Phase 11 – Advanced professional features
+•	CI/CD integrations
+•	Advanced deployments
+•	Client status pages
+•	Server backup verification
+•	Advanced analytics
+•	Optional social publishing
+•	Business forecasting
+Phase 12 – Production hardening
+•	Security review
+•	Financial calculation verification
+•	Tenant isolation testing
+•	Monitoring reliability testing
+•	Physical-device testing
+•	Performance optimization
+•	Accessibility
+•	Backup recovery
+•	Deployment documentation
+•	APK and AAB release
+Build, test and verify after every phase.
+160. Mandatory implementation rules
+1.	Build one integrated business platform.
+2.	Do not duplicate business records unnecessarily.
+3.	Reuse compatible Apex Core SDK components.
+4.	Use native Android Kotlin and Jetpack Compose.
+5.	Use React for the web dashboard.
+6.	Use procedural PHP and prepared mysqli statements.
+7.	Use MySQL as the authoritative business database.
+8.	Use Room for offline mobile caching.
+9.	Use Python for continuous monitoring.
+10.	Keep monitoring independent of the Android lifecycle.
+11.	Implement proper multi-company isolation.
+12.	Enforce backend permissions.
+13.	Protect client information.
+14.	Protect source code.
+15.	Protect infrastructure credentials.
+16.	Never hardcode secrets.
+17.	Never expose arbitrary automated shell execution.
+18.	Require authorization for production infrastructure changes.
+19.	Use real SSH and Git implementations.
+20.	Do not fabricate server metrics.
+21.	Do not fabricate uptime results.
+22.	Do not fabricate financial records.
+23.	Use deterministic financial calculations.
+24.	Prevent duplicate invoice numbers.
+25.	Prevent duplicate payment allocations.
+26.	Distinguish actual and forecast revenue.
+27.	Preserve financial audit history.
+28.	Prevent duplicate automation execution.
+29.	Respect official social media API restrictions.
+30.	Do not fabricate marketing analytics.
+31.	Do not automatically publish AI-generated content.
+32.	Do not automatically deploy AI-generated code.
+33.	Preserve user data during migrations.
+34.	Support verified backups.
+35.	Maintain documentation.
+36.	Implement real tests.
+37.	Avoid unnecessary paid infrastructure.
+38.	Do not release nonfunctional placeholder features.
+161. Expected deliverables
+Generate:
+•	Complete Android Studio project
+•	Complete React web dashboard
+•	Complete procedural PHP REST backend
+•	MySQL database schema
+•	Database migrations
+•	Android Room database
+•	Offline synchronization engine
+•	Authentication system
+•	Multi-company management
+•	Role-based permissions
+•	CRM
+•	Sales pipeline
+•	Quotation system
+•	Proposal system
+•	Contract management
+•	Project management
+•	Kanban boards
+•	Milestone management
+•	Bug tracker
+•	Timesheets
+•	Business finance
+•	Invoice integration
+•	Payment management
+•	Expense management
+•	Subscription management
+•	Server Manager
+•	SSH terminal
+•	SFTP file manager
+•	Server metrics
+•	Backup manager
+•	Code Studio
+•	Git integration
+•	Developer workspace
+•	Knowledge Base
+•	Code snippet library
+•	Marketing Studio
+•	Content calendar
+•	Campaign management
+•	Lead capture forms
+•	Website Monitor
+•	Python monitoring engine
+•	SSL monitoring
+•	Domain monitoring
+•	Incident management
+•	Alert engine
+•	Support desk
+•	Optional client portal
+•	Apex AI Assistant integration
+•	Apex Automate integration
+•	Apex ecosystem capability registry
+•	Reports and dashboards
+•	Security audit history
+•	Encrypted backups
+•	Automated tests
+•	CI/CD workflows
+•	Nginx configuration
+•	systemd configuration
+•	Deployment scripts
+•	API documentation
+•	OpenAPI specification
+•	Database documentation
+•	Architecture documentation
+•	Security threat model
+•	User documentation
+•	README
+•	APK and AAB build instructions
+162. Required initial planning output
+Before implementation, generate:
+1.	Complete system architecture.
+2.	Android architecture.
+3.	React web architecture.
+4.	PHP backend architecture.
+5.	Python monitoring architecture.
+6.	Apex Core SDK dependency assessment.
+7.	Module dependency graph.
+8.	Business data ownership matrix.
+9.	Multi-company tenancy architecture.
+10.	Authentication architecture.
+11.	Permission matrix.
+12.	Complete database ER diagram.
+13.	CRM lifecycle.
+14.	Lead conversion workflow.
+15.	Quotation lifecycle.
+16.	Project lifecycle.
+17.	Financial transaction model.
+18.	Invoice numbering strategy.
+19.	Payment allocation model.
+20.	Project profitability calculation specification.
+21.	Offline synchronization architecture.
+22.	Conflict resolution strategy.
+23.	Server credential architecture.
+24.	SSH security architecture.
+25.	Server action registry.
+26.	Monitoring scheduler architecture.
+27.	Incident state machine.
+28.	Monitoring alert strategy.
+29.	Code editor compatibility assessment.
+30.	Git integration architecture.
+31.	Knowledge search architecture.
+32.	Marketing campaign data model.
+33.	Apex integration contracts.
+34.	Client portal security architecture.
+35.	API endpoint specification.
+36.	Android navigation graph.
+37.	Web navigation structure.
+38.	Security threat model.
+39.	Infrastructure deployment plan.
+40.	Backup and recovery plan.
+41.	Performance testing strategy.
+42.	Implementation phases.
+43.	Acceptance criteria for every phase.
+After completing the planning, implement Phase 0 and Phase 1.
+Generate complete compilable code.
+Run available builds and tests.
+Report:
+•	Files created
+•	Files modified
+•	Dependencies selected
+•	SDK modules reused
+•	Existing modules integrated
+•	Database migrations created
+•	API endpoints implemented
+•	Build results
+•	Test results
+•	Working features
+•	Unsupported functionality
+•	Known limitations
+•	Security decisions
+•	Remaining tasks
+Maintain a persistent implementation checklist.
+Continue phase by phase.
+Do not attempt to generate the complete platform in one uncontrolled operation.
+The final result must become a professional, secure, extensible software development business operating system capable of managing the entire lifecycle of a freelance software business or growing development agency from one integrated platform.
+

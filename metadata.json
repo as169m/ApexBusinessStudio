@@ -1,0 +1,6 @@
+{
+  "name": "Apex Studio",
+  "description": "All-in-one software development business operating system uniting CRM, Projects, Finance, Server Manager, Code Studio, Knowledge Base, Marketing Studio, Website Monitor, and AI Business Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
