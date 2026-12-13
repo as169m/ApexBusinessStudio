@@ -1,0 +1,24 @@
+# Apex Business Studio — Root Apache .htaccess
+# Supports uploading backend-php/ directly into public_html/api/ on cPanel/Hostinger.
+
+Options -Indexes -MultiViews
+
+# Block direct HTTP access to sensitive files and internal directories
+<FilesMatch "(^\.env|\.sql$|\.md$|\.example$|composer\.(json|lock)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to internal folders
+    RewriteRule ^(src|sql)/ - [F,L]
+
+    # Forward Authorization header to PHP (required on cPanel / FastCGI / CGI)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Route all requests to public/index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>

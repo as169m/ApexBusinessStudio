@@ -1,0 +1,32 @@
+# Apex Business Studio — Example Nginx Virtual Host (Ubuntu VPS + PHP 8.2-FPM)
+server {
+    listen 443 ssl http2;
+    server_name api.yourdomain.com;
+
+    root /var/www/apex-backend/public;
+    index index.php;
+
+    ssl_certificate     /etc/letsencrypt/live/api.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.yourdomain.com/privkey.pem;
+
+    client_max_body_size 6M;
+
+    # Security headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # Block hidden files
+    location ~ /\. {
+        deny all;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+        fastcgi_param HTTP_AUTHORIZATION $http_authorization;
+    }
+}

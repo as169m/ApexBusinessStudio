@@ -75,6 +75,7 @@ fun CodeStudioScreen(
     var codecOutput by remember { mutableStateOf("") }
     var logAnalyzerInput by remember { mutableStateOf("") }
     var cronInput by remember { mutableStateOf("0 2 * * *") }
+    var sqlInput by remember { mutableStateOf("select id, invoice_number, total_paise from invoices where status != 'Cancelled' order by created_at desc limit 50") }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ApexModuleTopBar(
@@ -742,6 +743,65 @@ fun CodeStudioScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = if (cronResult.isValid) apexColors.success else apexColors.error
                         )
+                    }
+
+                    // Offline SQL Formatter & Safety Inspector
+                    val sqlResult = remember(sqlInput) { DevKitTools.formatAndInspectSql(sqlInput) }
+                    ApexSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Icon(Icons.Default.Storage, contentDescription = null, tint = apexColors.violetAccent)
+                                Text("SQL Formatter & Safety Check", style = MaterialTheme.typography.titleMedium)
+                            }
+                            ApexStatusChip(sqlResult.statementType, apexColors.cyanAccent)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        OutlinedTextField(
+                            value = sqlInput,
+                            onValueChange = { sqlInput = it },
+                            label = { Text("Paste MySQL / PostgreSQL / SQLite Query") },
+                            textStyle = TextStyle(fontFamily = JetBrainsMonoFontFamily, fontSize = 11.sp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp).testTag("devkit_sql_input"),
+                            maxLines = 6
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { sqlInput = sqlResult.formattedSql },
+                                enabled = sqlResult.formattedSql.isNotBlank(),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.testTag("devkit_sql_format_button")
+                            ) { Text("Format SQL") }
+                            OutlinedButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(sqlResult.formattedSql))
+                                    viewModel.showInfoToast("Copied formatted SQL")
+                                },
+                                enabled = sqlResult.formattedSql.isNotBlank(),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) { Text("Copy") }
+                        }
+                        if (sqlResult.warnings.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            sqlResult.warnings.forEach { warn ->
+                                Text(
+                                    "• $warn",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (warn.startsWith("CRITICAL") || warn.startsWith("DESTRUCTIVE")) apexColors.error else apexColors.warning
+                                )
+                            }
+                        } else if (sqlResult.formattedSql.isNotBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "No destructive SQL risks detected.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = apexColors.success
+                            )
+                        }
                     }
                 }
             }

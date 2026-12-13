@@ -15,6 +15,7 @@ import com.example.data.local.InvoiceEntity
 import com.example.data.local.MilestoneEntity
 import com.example.data.local.MonitorEntity
 import com.example.data.local.PaymentEntity
+import com.example.data.local.PortfolioCaseStudyEntity
 import com.example.data.local.ProjectEntity
 import com.example.data.local.QuotationEntity
 import com.example.data.local.SprintEntity
@@ -863,6 +864,66 @@ object ApexPdfPrintEngine {
         val html = buildContractAgreementHtml(contract, company, client)
         val safeNum = contract.contractNumber.replace(Regex("[^A-Za-z0-9_-]"), "_")
         launchHtmlPrint(context, "Contract_$safeNum", html)
+    }
+
+    /**
+     * Generates a client-ready A4 Portfolio Case Study HTML document ONLY when
+     * `clientApprovedForPublic == true`. Returns null if the approval gate is not satisfied.
+     */
+    fun buildPortfolioCaseStudyHtml(
+        item: PortfolioCaseStudyEntity,
+        company: CompanyEntity?
+    ): String? {
+        if (!item.clientApprovedForPublic) return null
+        val agencyName = escapeHtml(company?.name ?: "Apex Business Studio")
+        val agencyCity = escapeHtml(listOfNotNull(company?.city?.takeIf { it.isNotBlank() }, company?.country?.takeIf { it.isNotBlank() }).joinToString(", "))
+        val generatedOn = SimpleDateFormat("dd-MM-yyyy", Locale.US).format(Date())
+
+        val body = """
+            <div class="header">
+              <div>
+                <div class="brand">$agencyName</div>
+                <div class="muted">$agencyCity</div>
+              </div>
+              <div class="right">
+                <div class="doc-title">CLIENT CASE STUDY</div>
+                <div class="muted">Client Approved • $generatedOn</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;">
+              <div class="label">${escapeHtml(item.clientIndustry.ifBlank { "Software Engineering" })}</div>
+              <div style="font-size:20px;font-weight:700;margin:4px 0;">${escapeHtml(item.projectName)}</div>
+              <div class="muted">Technology Stack: <strong>${escapeHtml(item.techStack.ifBlank { "Custom Software Stack" })}</strong></div>
+            </div>
+
+            ${if (item.summary.isNotBlank()) """
+            <div class="section-title">Challenge &amp; Engineering Solution</div>
+            <div class="card">${escapeHtml(item.summary).replace("\n", "<br/>")}</div>
+            """ else ""}
+
+            ${if (item.outcomeMetrics.isNotBlank()) """
+            <div class="section-title">Verified Outcomes &amp; Impact</div>
+            <div class="card"><strong>${escapeHtml(item.outcomeMetrics).replace("\n", "<br/>")}</strong></div>
+            """ else ""}
+
+            <div class="muted" style="margin-top:24px;border-top:1px solid #e2e8f0;padding-top:10px;">
+              Published by $agencyName with verified client approval.
+            </div>
+        """.trimIndent()
+
+        return wrapA4Document("Case Study - ${item.projectName}", body)
+    }
+
+    fun printPortfolioCaseStudy(
+        context: Context,
+        item: PortfolioCaseStudyEntity,
+        company: CompanyEntity?
+    ): Boolean {
+        val html = buildPortfolioCaseStudyHtml(item, company) ?: return false
+        val safeTitle = item.projectName.replace(Regex("[^A-Za-z0-9_-]"), "_").take(36)
+        launchHtmlPrint(context, "CaseStudy_$safeTitle", html)
+        return true
     }
 
     fun printExecutiveReport(

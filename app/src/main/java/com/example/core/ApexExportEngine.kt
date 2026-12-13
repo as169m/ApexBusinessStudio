@@ -117,6 +117,56 @@ object ApexExportEngine {
         return sb.toString()
     }
 
+    /**
+     * Generates a Controlled Release & Deployment Audit CSV linking projects, servers, branches, and backup checks.
+     */
+    fun buildDeploymentsCsv(
+        deployments: List<DeploymentEntity>,
+        projects: List<ProjectEntity>,
+        servers: List<ServerEntity>
+    ): String {
+        val projectMap = projects.associateBy { it.id }
+        val serverMap = servers.associateBy { it.id }
+        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        val sb = StringBuilder()
+        sb.appendLine("DeployedAtUTC,ProjectName,ServerName,Environment,Branch,VersionTag,BackupVerified,RollbackVersion,Status,Notes")
+        deployments.forEach { dep ->
+            val cols = listOf(
+                fmt.format(Date(dep.deployedAt)),
+                projectMap[dep.projectId]?.name ?: "Project",
+                dep.serverId?.let { serverMap[it]?.displayName } ?: "Unassigned",
+                dep.environment,
+                dep.branch,
+                dep.versionTag,
+                if (dep.backupVerified) "Yes" else "No",
+                dep.rollbackVersion,
+                dep.status,
+                dep.notes
+            )
+            sb.appendLine(cols.joinToString(",") { escapeCsvField(it) })
+        }
+        return sb.toString()
+    }
+
+    /**
+     * Formats a transparent, client-ready Planned Maintenance Advisory notice for email or WhatsApp sharing.
+     */
+    fun buildMaintenanceAdvisoryText(
+        window: MaintenanceWindowEntity,
+        monitorName: String,
+        companyName: String
+    ): String = buildString {
+        appendLine("PLANNED MAINTENANCE ADVISORY — $companyName")
+        appendLine("Title: ${window.title}")
+        appendLine("Affected Service: $monitorName")
+        appendLine("Window: ${window.startWindow} to ${window.endWindow}")
+        appendLine("Status: ${window.status}")
+        if (window.reason.isNotBlank()) appendLine("Scope / Reason: ${window.reason}")
+        appendLine("Monitoring Alerts: ${if (window.suppressAlerts) "Temporarily suppressed during window" else "Active"}")
+        appendLine()
+        appendLine("Thank you for your patience. We will notify you once verification checks complete.")
+    }.trim()
+
     fun buildExpensesCsv(
         expenses: List<ExpenseEntity>,
         projects: List<ProjectEntity>

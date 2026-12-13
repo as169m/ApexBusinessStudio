@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.example.core.ApexExportEngine
 import com.example.core.ApexPdfPrintEngine
 import com.example.core.BusinessCalculations
 import com.example.data.local.*
@@ -63,6 +66,21 @@ fun InfrastructureScreen(
     val apexColors = LocalApexColors.current
     val clipboard = LocalClipboardManager.current
     val dateFmt = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.US) }
+    var pendingCsvContent by remember { mutableStateOf<String?>(null) }
+
+    val csvSaver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        val content = pendingCsvContent
+        if (uri != null && content != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+            }.onSuccess {
+                viewModel.showInfoToast("Exported Deployments Audit CSV")
+            }.onFailure {
+                viewModel.showInfoToast("Export failed: ${it.localizedMessage}")
+            }
+        }
+        pendingCsvContent = null
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ApexModuleTopBar(
@@ -323,6 +341,24 @@ fun InfrastructureScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                            }
+                            if (state.deployments.isNotEmpty()) {
+                                Spacer(Modifier.height(10.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        pendingCsvContent = ApexExportEngine.buildDeploymentsCsv(
+                                            deployments = state.deployments,
+                                            projects = state.projects,
+                                            servers = state.servers
+                                        )
+                                        csvSaver.launch("apex_deployments_audit.csv")
+                                    },
+                                    modifier = Modifier.fillMaxWidth().testTag("export_deployments_csv_button")
+                                ) {
+                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Export Deployments Audit CSV")
+                                }
                             }
                         }
                     }
@@ -639,13 +675,40 @@ fun InfrastructureScreen(
                                     Spacer(Modifier.height(6.dp))
                                     Text(win.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                if (win.status != "Completed") {
-                                    Spacer(Modifier.height(8.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Spacer(Modifier.height(8.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            val advisory = ApexExportEngine.buildMaintenanceAdvisoryText(
+                                                window = win,
+                                                monitorName = monName,
+                                                companyName = state.activeCompany?.name ?: "Apex Business Studio"
+                                            )
+                                            val share = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_SUBJECT, "Planned Maintenance: ${win.title}")
+                                                putExtra(Intent.EXTRA_TEXT, advisory)
+                                            }
+                                            context.startActivity(Intent.createChooser(share, "Share Maintenance Advisory"))
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.testTag("share_maintenance_${win.id}")
+                                    ) {
+                                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Notice")
+                                    }
+                                    if (win.status != "Completed") {
                                         if (win.status == "Scheduled") {
-                                            OutlinedButton(onClick = { viewModel.updateMaintenanceWindowStatus(win, "Active") }) { Text("Start Window") }
+                                            OutlinedButton(
+                                                onClick = { viewModel.updateMaintenanceWindowStatus(win, "Active") },
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                            ) { Text("Start") }
                                         }
-                                        Button(onClick = { viewModel.updateMaintenanceWindowStatus(win, "Completed") }) { Text("Complete") }
+                                        Button(
+                                            onClick = { viewModel.updateMaintenanceWindowStatus(win, "Completed") },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                        ) { Text("Complete") }
                                     }
                                 }
                             }

@@ -127,6 +127,12 @@ data class RenewalUrgency(
     val statusText: String
 )
 
+data class CampaignMetrics(
+    val budgetUtilizationPercent: Int,
+    val costPerLeadPaise: Long,
+    val isOverBudget: Boolean
+)
+
 object BusinessCalculations {
 
     fun calculateIndianGst(
@@ -536,6 +542,31 @@ object BusinessCalculations {
             else -> return renewalDateStr
         }
         return fmt.format(cal.time)
+    }
+
+    /**
+     * Computes deterministic marketing campaign utilization and cost-per-lead (CPL)
+     * strictly from actual recorded spend and attributed leads.
+     */
+    fun calculateCampaignMetrics(
+        budgetPaise: Long,
+        actualSpendPaise: Long,
+        leadsGenerated: Int
+    ): CampaignMetrics {
+        val safeBudget = budgetPaise.coerceAtLeast(0L)
+        val safeSpend = actualSpendPaise.coerceAtLeast(0L)
+        val safeLeads = leadsGenerated.coerceAtLeast(0)
+        val utilization = if (safeBudget > 0L) {
+            ((safeSpend * 100.0) / safeBudget.toDouble()).roundToLong().toInt()
+        } else {
+            0
+        }
+        val cpl = if (safeLeads > 0) safeSpend / safeLeads else 0L
+        return CampaignMetrics(
+            budgetUtilizationPercent = utilization,
+            costPerLeadPaise = cpl,
+            isOverBudget = safeBudget > 0L && safeSpend > safeBudget
+        )
     }
 }
 

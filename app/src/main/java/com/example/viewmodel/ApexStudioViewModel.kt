@@ -1366,6 +1366,24 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    fun updateCampaignPerformance(
+        campaign: MarketingCampaignEntity,
+        status: String,
+        actualSpendRupees: Double,
+        leadsGenerated: Int
+    ) {
+        viewModelScope.launch {
+            val spendPaise = (actualSpendRupees * 100).toLong().coerceAtLeast(0L)
+            val updated = campaign.copy(
+                status = status,
+                actualSpendPaise = spendPaise,
+                leadsGenerated = leadsGenerated.coerceAtLeast(0)
+            )
+            repo.saveCampaign(updated)
+            showToast("Updated '${campaign.name}' ($status • ${updated.leadsGenerated} leads)")
+        }
+    }
+
     fun addContentPost(title: String, platform: String, contentType: String, scheduledDate: String, caption: String, hashtags: String) {
         val cid = currentCompanyId()
         if (cid.isEmpty() || title.isBlank()) return

@@ -17,6 +17,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.example.core.ApexExportEngine
+import com.example.core.ApexPdfPrintEngine
+import com.example.core.BusinessCalculations
+import com.example.data.local.MarketingCampaignEntity
 import com.example.data.repository.formatInrFromPaise
 import com.example.ui.components.*
 import com.example.ui.theme.JetBrainsMonoFontFamily
@@ -216,6 +219,7 @@ fun MarketingStudioScreen(
     var showAddCampaign by remember { mutableStateOf(false) }
     var showAddPost by remember { mutableStateOf(false) }
     var showAddPortfolio by remember { mutableStateOf(false) }
+    var editingCampaign by remember { mutableStateOf<MarketingCampaignEntity?>(null) }
 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -383,7 +387,14 @@ fun MarketingStudioScreen(
                     }
                 } else {
                     items(state.campaigns, key = { it.id }) { camp ->
-                        ApexSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                        val cMetrics = remember(camp.budgetPaise, camp.actualSpendPaise, camp.leadsGenerated) {
+                            BusinessCalculations.calculateCampaignMetrics(camp.budgetPaise, camp.actualSpendPaise, camp.leadsGenerated)
+                        }
+                        val progress = (cMetrics.budgetUtilizationPercent / 100f).coerceIn(0f, 1f)
+                        ApexSurfaceCard(
+                            accentBorder = if (cMetrics.isOverBudget) apexColors.warning.copy(alpha = 0.5f) else null,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -396,11 +407,49 @@ fun MarketingStudioScreen(
                                 ApexStatusChip(camp.status, statusColorFor(camp.status))
                             }
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                "Budget: ${formatInrFromPaise(camp.budgetPaise, currency, masked)} • Start: ${camp.startDate}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = apexColors.cyanAccent
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth(),
+                                color = if (cMetrics.isOverBudget) apexColors.warning else apexColors.cyanAccent,
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
+                            Spacer(Modifier.height(6.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "Spend: ${formatInrFromPaise(camp.actualSpendPaise, currency, masked)} / ${formatInrFromPaise(camp.budgetPaise, currency, masked)}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                    color = if (cMetrics.isOverBudget) apexColors.warning else apexColors.cyanAccent
+                                )
+                                Text(
+                                    "${camp.leadsGenerated} leads • CPL ${if (camp.leadsGenerated > 0) formatInrFromPaise(cMetrics.costPerLeadPaise, currency, masked) else "—"}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                    color = apexColors.success
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "Start: ${camp.startDate} • ${cMetrics.budgetUtilizationPercent}% utilized",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = apexColors.textMuted
+                                )
+                                OutlinedButton(
+                                    onClick = { editingCampaign = camp },
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.testTag("edit_campaign_${camp.id}")
+                                ) {
+                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Update Metrics")
+                                }
+                            }
                         }
                     }
                 }
@@ -468,27 +517,46 @@ fun MarketingStudioScreen(
                                     )
                                     Text("Client Approved", style = MaterialTheme.typography.labelMedium)
                                 }
-                                OutlinedButton(
-                                    onClick = {
-                                        val md = ApexExportEngine.buildPortfolioCaseStudyMarkdown(
-                                            item = item,
-                                            companyName = state.activeCompany?.name ?: "Apex Business Studio"
-                                        )
-                                        if (md != null) {
-                                            val share = Intent(Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(Intent.EXTRA_SUBJECT, "Case Study: ${item.projectName}")
-                                                putExtra(Intent.EXTRA_TEXT, md)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            ApexPdfPrintEngine.printPortfolioCaseStudy(
+                                                context = context,
+                                                item = item,
+                                                company = state.activeCompany
+                                            )
+                                        },
+                                        enabled = item.clientApprovedForPublic,
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.testTag("print_case_study_${item.id}")
+                                    ) {
+                                        Icon(Icons.Default.Print, contentDescription = "Print Case Study PDF", modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("PDF")
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            val md = ApexExportEngine.buildPortfolioCaseStudyMarkdown(
+                                                item = item,
+                                                companyName = state.activeCompany?.name ?: "Apex Business Studio"
+                                            )
+                                            if (md != null) {
+                                                val share = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(Intent.EXTRA_SUBJECT, "Case Study: ${item.projectName}")
+                                                    putExtra(Intent.EXTRA_TEXT, md)
+                                                }
+                                                context.startActivity(Intent.createChooser(share, "Share Case Study"))
                                             }
-                                            context.startActivity(Intent.createChooser(share, "Share Case Study"))
-                                        }
-                                    },
-                                    enabled = item.clientApprovedForPublic,
-                                    modifier = Modifier.testTag("share_case_study_${item.id}")
-                                ) {
-                                    Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Share")
+                                        },
+                                        enabled = item.clientApprovedForPublic,
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.testTag("share_case_study_${item.id}")
+                                    ) {
+                                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Share")
+                                    }
                                 }
                             }
                         }
@@ -608,6 +676,56 @@ fun MarketingStudioScreen(
                 ) { Text("Save Draft") }
             },
             dismissButton = { TextButton(onClick = { showAddPortfolio = false }) { Text("Cancel") } }
+        )
+    }
+
+    editingCampaign?.let { camp ->
+        var status by remember(camp.id) { mutableStateOf(camp.status) }
+        var spendText by remember(camp.id) { mutableStateOf(String.format(java.util.Locale.US, "%.2f", camp.actualSpendPaise / 100.0)) }
+        var leadsText by remember(camp.id) { mutableStateOf(camp.leadsGenerated.toString()) }
+
+        AlertDialog(
+            onDismissRequest = { editingCampaign = null },
+            title = { Text("Update Campaign Performance") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(camp.name, style = MaterialTheme.typography.titleSmall, color = apexColors.cyanAccent)
+                    ApexDropdownSelector(
+                        label = "Campaign Status",
+                        options = listOf("Planned", "Active", "Paused", "Completed"),
+                        selected = status,
+                        onSelected = { status = it }
+                    )
+                    OutlinedTextField(
+                        value = spendText,
+                        onValueChange = { spendText = it },
+                        label = { Text("Actual Spend ($currency)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = leadsText,
+                        onValueChange = { leadsText = it },
+                        label = { Text("Attributed Leads Generated") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.updateCampaignPerformance(
+                            campaign = camp,
+                            status = status,
+                            actualSpendRupees = spendText.toDoubleOrNull() ?: (camp.actualSpendPaise / 100.0),
+                            leadsGenerated = leadsText.toIntOrNull() ?: camp.leadsGenerated
+                        )
+                        editingCampaign = null
+                    }
+                ) { Text("Save Metrics") }
+            },
+            dismissButton = { TextButton(onClick = { editingCampaign = null }) { Text("Cancel") } }
         )
     }
 }

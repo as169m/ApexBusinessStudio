@@ -489,6 +489,67 @@ echo "Backup verified: ${'$'}{OUT}"
         )
         return names[dow] ?: dow
     }
+
+    /**
+     * Offline SQL query formatter and production safety inspector.
+     * Uppercases major clauses, breaks clauses onto structured lines, and flags high-risk statements.
+     */
+    fun formatAndInspectSql(rawSql: String): SqlInspectionResult {
+        val trimmed = rawSql.trim()
+        if (trimmed.isEmpty()) {
+            return SqlInspectionResult(formattedSql = "", statementType = "Empty", warnings = emptyList())
+        }
+        val normalizedSpace = trimmed.replace(Regex("\\s+"), " ")
+        val upper = normalizedSpace.uppercase(Locale.US)
+        val stmtType = when {
+            upper.startsWith("SELECT") || upper.startsWith("WITH") -> "SELECT"
+            upper.startsWith("INSERT") -> "INSERT"
+            upper.startsWith("UPDATE") -> "UPDATE"
+            upper.startsWith("DELETE") -> "DELETE"
+            upper.startsWith("CREATE") -> "DDL (CREATE)"
+            upper.startsWith("ALTER") -> "DDL (ALTER)"
+            upper.startsWith("DROP") || upper.startsWith("TRUNCATE") -> "DESTRUCTIVE DDL"
+            else -> "SQL"
+        }
+
+        val warnings = mutableListOf<String>()
+        val hasWhere = Regex("\\bWHERE\\b").containsMatchIn(upper)
+        if ((stmtType == "DELETE" || stmtType == "UPDATE") && !hasWhere) {
+            warnings += "CRITICAL: $stmtType statement has no WHERE clause and will affect EVERY row."
+        }
+        if (Regex("\\b(DROP\\s+TABLE|DROP\\s+DATABASE|TRUNCATE)\\b").containsMatchIn(upper)) {
+            warnings += "DESTRUCTIVE: DROP/TRUNCATE detected — verify a restore-tested backup before running."
+        }
+        if (Regex("\\bSELECT\\s+\\*").containsMatchIn(upper)) {
+            warnings += "Performance: Avoid SELECT * in production APIs; project explicit columns."
+        }
+        if (stmtType == "SELECT" && !Regex("\\bLIMIT\\b").containsMatchIn(upper)) {
+            warnings += "Hint: Consider adding LIMIT when querying large production tables."
+        }
+
+        var formatted = normalizedSpace
+        val newlineClauses = listOf(
+            "LEFT OUTER JOIN", "RIGHT OUTER JOIN", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN",
+            "FULL JOIN", "CROSS JOIN", "JOIN",
+            "FROM", "WHERE", "GROUP BY", "HAVING", "ORDER BY", "LIMIT", "OFFSET",
+            "SET", "VALUES", "UNION ALL", "UNION"
+        )
+        newlineClauses.forEach { clause ->
+            val regex = Regex("(?i)\\s+\\b${clause.replace(" ", "\\s+")}\\b")
+            formatted = formatted.replace(regex, "\n$clause")
+        }
+        // Uppercase leading keywords cleanly
+        listOf("SELECT", "INSERT INTO", "UPDATE", "DELETE FROM", "DELETE", "CREATE TABLE", "ALTER TABLE", "DROP TABLE", "AND", "OR").forEach { kw ->
+            val regex = Regex("(?i)\\b${kw.replace(" ", "\\s+")}\\b")
+            formatted = formatted.replace(regex, kw)
+        }
+
+        return SqlInspectionResult(
+            formattedSql = formatted.trim(),
+            statementType = stmtType,
+            warnings = warnings
+        )
+    }
 }
 
 data class CodeFileTemplate(
@@ -504,4 +565,11 @@ data class CronExplanation(
     val summary: String,
     val error: String? = null
 )
+
+data class SqlInspectionResult(
+    val formattedSql: String,
+    val statementType: String,
+    val warnings: List<String> = emptyList()
+)
+
 
