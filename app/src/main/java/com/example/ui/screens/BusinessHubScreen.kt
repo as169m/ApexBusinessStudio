@@ -31,6 +31,7 @@ import com.example.viewmodel.ApexStudioViewModel
 fun BusinessHubScreen(
     state: ApexStudioUiState,
     viewModel: ApexStudioViewModel,
+    onOpenInvoiceStudio: () -> Unit = {},
     onBack: () -> Unit
 ) {
     var tab by remember { mutableIntStateOf(0) }
@@ -45,6 +46,7 @@ fun BusinessHubScreen(
     var invoiceStatusFilter by remember { mutableStateOf("All") }
     var forecastScenario by remember { mutableStateOf(ForecastScenario.EXPECTED) }
     var forecastHorizonDays by remember { mutableIntStateOf(30) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val apexColors = LocalApexColors.current
@@ -115,6 +117,29 @@ fun BusinessHubScreen(
 
             when (tab) {
                 0 -> {
+                    item {
+                        ApexSurfaceCard(
+                            onClick = onOpenInvoiceStudio,
+                            accentBorder = apexColors.cyanAccent.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth().testTag("open_invoice_studio_banner")
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Invoice Studio • 10 PDF Templates", style = MaterialTheme.typography.titleSmall, color = apexColors.cyanAccent)
+                                    Text(
+                                        "Multi-line GST wizard, HSN tables, recurring schedules, credit notes & live PDF preview",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Icon(Icons.Default.ChevronRight, contentDescription = "Open Invoice Studio", tint = apexColors.cyanAccent)
+                            }
+                        }
+                    }
                     if (state.invoices.isNotEmpty()) {
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -305,20 +330,32 @@ fun BusinessHubScreen(
                                         }
                                     }
                                 }
-                                if (inv.paidPaise == 0L && inv.status != "Cancelled") {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (inv.paidPaise == 0L && inv.status != "Cancelled") {
                                         TextButton(
                                             onClick = { cancelTargetInvoice = inv },
                                             modifier = Modifier.testTag("void_invoice_${inv.id}")
                                         ) {
-                                            Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(14.dp), tint = apexColors.error)
+                                            Icon(Icons.Default.Cancel, contentDescription = null, modifier = Modifier.size(14.dp), tint = apexColors.warning)
                                             Spacer(Modifier.width(4.dp))
-                                            Text("Void Invoice", color = apexColors.error)
+                                            Text("Void", color = apexColors.warning)
                                         }
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete invoice ${inv.invoiceNumber}",
+                                        tag = "delete_invoice_${inv.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Invoice",
+                                                label = inv.invoiceNumber,
+                                                warning = if (inv.paidPaise > 0L) "This invoice has recorded payments. Deleting it removes it from billing totals." else null
+                                            ) { viewModel.deleteInvoice(inv) }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -460,11 +497,22 @@ fun BusinessHubScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Text(
-                                        formatInrFromPaise(exp.amountPaise + exp.taxPaise, currency, masked),
-                                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFontFamily),
-                                        color = apexColors.error
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            formatInrFromPaise(exp.amountPaise + exp.taxPaise, currency, masked),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                            color = apexColors.error
+                                        )
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete expense ${exp.vendor}",
+                                            tag = "delete_expense_${exp.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Expense", "${exp.vendor} (${exp.category})") {
+                                                    viewModel.deleteExpense(exp)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -499,10 +547,21 @@ fun BusinessHubScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    ApexStatusChip(
-                                        if (payablePaise > 0) "Payable Due" else "Settled",
-                                        if (payablePaise > 0) apexColors.warning else apexColors.success
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(
+                                            if (payablePaise > 0) "Payable Due" else "Settled",
+                                            if (payablePaise > 0) apexColors.warning else apexColors.success
+                                        )
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete vendor ${vendor.name}",
+                                            tag = "delete_vendor_${vendor.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Vendor", vendor.name) {
+                                                    viewModel.deleteVendor(vendor)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Row(
@@ -594,14 +653,25 @@ fun BusinessHubScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(
-                                            formatInrFromPaise(ren.amountPaise, currency, masked),
-                                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
-                                            color = urgencyColor
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(
+                                                formatInrFromPaise(ren.amountPaise, currency, masked),
+                                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily),
+                                                color = urgencyColor
+                                            )
+                                            Spacer(Modifier.height(4.dp))
+                                            ApexStatusChip(urgency.statusText, urgencyColor)
+                                        }
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete renewal ${ren.itemName}",
+                                            tag = "delete_renewal_${ren.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Renewal", ren.itemName) {
+                                                    viewModel.deleteRenewal(ren)
+                                                }
+                                            }
                                         )
-                                        Spacer(Modifier.height(4.dp))
-                                        ApexStatusChip(urgency.statusText, urgencyColor)
                                     }
                                 }
                                 if (ren.status != "Renewed") {
@@ -706,6 +776,17 @@ fun BusinessHubScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Text("Share")
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete payment for $invNum",
+                                        tag = "delete_payment_${pay.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Payment",
+                                                label = "${formatInrFromPaise(pay.amountPaise, currency, false)} ($invNum)",
+                                                warning = "The linked invoice balance will be automatically recalculated."
+                                            ) { viewModel.deletePayment(pay) }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -714,6 +795,8 @@ fun BusinessHubScreen(
             }
         }
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 
     if (showAddInvoice) {
         AddInvoiceDialog(

@@ -8,12 +8,14 @@ require_once __DIR__ . '/../src/Auth.php';
 require_once __DIR__ . '/../src/SchemaRegistry.php';
 require_once __DIR__ . '/../src/CrudController.php';
 require_once __DIR__ . '/../src/SyncBackupController.php';
+require_once __DIR__ . '/../src/InvoiceStudioController.php';
 
 use Apex\Auth;
 use Apex\CrudController;
 use Apex\Database;
 use Apex\Env;
 use Apex\Http;
+use Apex\InvoiceStudioController;
 use Apex\SyncBackupController;
 
 Env::load(__DIR__ . '/../.env');
@@ -117,6 +119,32 @@ try {
     if ($method === 'GET' && $route === '/dashboard/summary') {
         $cid = trim((string) ($_GET['company_id'] ?? ''));
         SyncBackupController::dashboardSummary($user, $cid);
+    }
+
+    // 5b. Invoice Studio Specialized Endpoints
+    if ($method === 'GET' && $route === '/templates') {
+        InvoiceStudioController::listTemplates();
+    }
+    if ($method === 'POST' && $route === '/invoices/calculate') {
+        InvoiceStudioController::calculateEndpoint($user, Http::readJsonBody());
+    }
+    if ($method === 'POST' && count($segments) === 3 && $segments[0] === 'invoices' && $segments[2] === 'issue') {
+        $body = Http::readJsonBody();
+        $cid = trim((string) ($_GET['company_id'] ?? $body['company_id'] ?? ''));
+        InvoiceStudioController::issueInvoice($user, $cid, $segments[1]);
+    }
+    if ($method === 'POST' && count($segments) === 3 && $segments[0] === 'invoices' && $segments[2] === 'duplicate') {
+        $body = Http::readJsonBody();
+        $cid = trim((string) ($_GET['company_id'] ?? $body['company_id'] ?? ''));
+        InvoiceStudioController::duplicateInvoice($user, $cid, $segments[1]);
+    }
+    if ($method === 'GET' && $route === '/reports/aging') {
+        $cid = trim((string) ($_GET['company_id'] ?? ''));
+        InvoiceStudioController::agingReport($user, $cid);
+    }
+    if ($method === 'GET' && $route === '/reports/gst-summary') {
+        $cid = trim((string) ($_GET['company_id'] ?? ''));
+        InvoiceStudioController::gstHsnSummary($user, $cid);
     }
 
     // 6. Standard Company-Scoped CRUD: /api/v1/{resource} and /api/v1/{resource}/{id}

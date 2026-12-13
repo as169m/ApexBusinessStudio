@@ -1,0 +1,2067 @@
+# Professional Multi-Company Invoice & Billing Management Application
+
+
+
+Use stable, mutually compatible package versions supported by the selected Expo SDK. Install Expo-managed dependencies using `npx expo install`.
+
+### Backend
+
+- PHP 8.2 or higher.
+- Procedural PHP with modular reusable functions.
+- MySQLi prepared statements.
+- MySQL 8.0 or compatible MariaDB.
+- RESTful JSON APIs.
+- JWT access token authentication.
+- Rotating refresh tokens.
+- Composer for backend dependencies.
+- TCPDF for authoritative server-side PDF generation.
+- Apache or Nginx support.
+- Environment-based configuration.
+- Compatible with affordable shared hosting and VPS deployment.
+
+### Architecture principles
+
+- API-first architecture.
+- Modular feature-based structure.
+- Multi-tenant data isolation.
+- Offline-first invoice drafting.
+- Server-authoritative financial calculations.
+- Reusable UI components.
+- Secure and scalable database design.
+- Minimal dependency on paid third-party services.
+- No mandatory Firebase dependency.
+- Future compatibility with iOS and web applications.
+
+---
+
+## 3. Authentication and onboarding
+
+Implement a complete authentication system.
+
+### Authentication screens
+
+- Animated splash screen.
+- Welcome screen.
+- Login.
+- Registration.
+- Email verification.
+- Forgot password.
+- Reset password.
+- Change password.
+- Session management.
+- Logout.
+- Delete account.
+
+Registration fields:
+
+- Full name.
+- Email address.
+- Mobile number.
+- Password.
+- Confirm password.
+- Country.
+- Terms and privacy policy acceptance.
+
+### First-time onboarding
+
+After successful registration or first login:
+
+1. Check whether the user belongs to any company.
+2. If no company exists, display the company setup wizard.
+3. Allow the user to create their first company.
+4. Configure invoice numbering, currency, tax and payment preferences.
+5. Select a default invoice template.
+6. Redirect to the company dashboard.
+
+If the user already has companies, restore their last active company or display the company selection screen.
+
+Do not allow invoice creation without a valid active company.
+
+---
+
+## 4. Multi-company profile management
+
+Allow one user account to create and manage multiple independent businesses.
+
+Every company must maintain its own:
+
+- Customers.
+- Products and services.
+- Invoices.
+- Payments.
+- Quotations.
+- Credit notes.
+- Invoice numbering sequences.
+- Branding.
+- Tax settings.
+- Bank details.
+- Reports.
+- Default invoice template.
+
+### Company profile fields
+
+**General information**
+
+- Company name.
+- Legal business name.
+- Company logo.
+- Business type.
+- Business registration number.
+- GSTIN.
+- PAN.
+- CIN.
+- Udyam/MSME registration number.
+- Website.
+- Email address.
+- Primary mobile number.
+- Alternate contact number.
+
+**Address information**
+
+- Address line 1.
+- Address line 2.
+- City.
+- State.
+- State code.
+- Postal code.
+- Country.
+
+**Banking information**
+
+- Account holder name.
+- Bank name.
+- Branch.
+- Account number.
+- IFSC code.
+- SWIFT code.
+- UPI ID.
+- Payment QR code.
+
+Support multiple bank accounts per company.
+
+**Branding information**
+
+- Primary brand color.
+- Secondary brand color.
+- Company logo.
+- Authorized signature.
+- Company stamp.
+- Default invoice template.
+- Default invoice notes.
+- Default terms and conditions.
+- Default payment instructions.
+
+**Business preferences**
+
+- Currency.
+- Currency symbol.
+- Financial year.
+- Date format.
+- Time zone.
+- Default tax configuration.
+- Default payment terms.
+- Invoice number prefix.
+- Invoice number starting sequence.
+- Automatic round-off preference.
+- Default invoice language.
+
+### Company switching
+
+Provide company switching from:
+
+- Dashboard header.
+- Settings screen.
+- Profile screen.
+
+When switching companies:
+
+- Validate membership on the server.
+- Update the active company.
+- Clear or isolate previous company caches.
+- Reload company-specific records.
+- Prevent cross-company data leakage.
+- Preserve the last selected company.
+
+Support adding, editing, archiving and restoring company profiles.
+
+Do not permanently delete companies containing financial records without a controlled data-retention and deletion process.
+
+---
+
+## 5. Dashboard
+
+Create a premium financial dashboard for the selected company.
+
+### Summary cards
+
+- Total invoiced amount.
+- Total payments received.
+- Total outstanding amount.
+- Overdue amount.
+- Total invoices.
+- Paid invoices.
+- Unpaid invoices.
+- Partially paid invoices.
+- Total customers.
+- Draft invoices.
+- Current month revenue.
+- Previous month revenue.
+- Revenue growth percentage.
+
+### Charts
+
+- Monthly invoiced amount.
+- Monthly payment collections.
+- Revenue trend.
+- Paid versus unpaid invoices.
+- Invoice status distribution.
+- Top customers by revenue.
+- Outstanding payment aging.
+
+### Quick actions
+
+- Create invoice.
+- Create quotation.
+- Add customer.
+- Record payment.
+- Add product or service.
+- View outstanding invoices.
+
+### Recent activity
+
+Display:
+
+- Recently created invoices.
+- Recently received payments.
+- Upcoming payment due dates.
+- Overdue invoices.
+- Recently added customers.
+
+Provide filters for today, this week, this month, last month, financial year and custom date range.
+
+Clearly distinguish invoiced revenue from actual cash collections.
+
+---
+
+## 6. Customer management
+
+Implement complete customer CRUD functionality.
+
+### Customer fields
+
+- Customer type: individual or business.
+- Customer name.
+- Company name.
+- Contact person.
+- Email address.
+- Mobile number.
+- Alternate contact number.
+- GSTIN.
+- PAN.
+- Billing address.
+- Shipping address.
+- City.
+- State.
+- State code.
+- Postal code.
+- Country.
+- Opening balance.
+- Credit limit.
+- Default payment terms.
+- Notes.
+- Active or inactive status.
+
+### Customer detail screen
+
+Provide tabs for:
+
+- Overview.
+- Invoices.
+- Payments.
+- Quotations.
+- Credit notes.
+- Account statement.
+
+Display total billed amount, total paid amount, outstanding balance and overdue balance.
+
+Allow exporting and sharing customer statements as PDF.
+
+Provide customer search, sorting, filtering and duplicate detection.
+
+Allow creating a customer directly from the invoice creation screen without losing invoice progress.
+
+---
+
+## 7. Product and service catalog
+
+Implement a reusable product and service directory.
+
+### Item fields
+
+- Item name.
+- Item type: product or service.
+- Item code.
+- SKU.
+- Description.
+- Category.
+- HSN/SAC code.
+- Unit of measurement.
+- Selling price.
+- Purchase price (optional).
+- Default discount.
+- Discount type.
+- Tax rate.
+- Tax-inclusive or tax-exclusive price.
+- Item image.
+- Active status.
+
+Support units such as:
+
+- Nos.
+- PCS.
+- KG.
+- Gram.
+- Litre.
+- Meter.
+- Square feet.
+- Square meter.
+- Running feet.
+- Box.
+- Set.
+- Hour.
+- Day.
+- Month.
+- Job.
+- Custom units.
+
+Allow searching and selecting saved items while creating invoices.
+
+Also allow custom invoice items without adding them permanently to the catalog.
+
+---
+
+## 8. Invoice management
+
+Implement complete invoice lifecycle management.
+
+### Invoice actions
+
+- Create invoice.
+- Edit draft invoice.
+- Edit eligible issued invoices with revision history.
+- Duplicate invoice.
+- Save as draft.
+- Preview invoice.
+- Finalize and issue invoice.
+- Cancel or void invoice.
+- Delete eligible draft invoices.
+- Generate PDF.
+- Download PDF.
+- Print invoice.
+- Share invoice.
+- Record payment.
+- Create credit note.
+- View activity history.
+
+### Invoice information
+
+- Invoice ID.
+- Invoice number.
+- Invoice type.
+- Invoice date.
+- Due date.
+- Financial year.
+- Purchase order number.
+- Reference number.
+- Delivery note number.
+- Project name.
+- Place of supply.
+- Currency.
+- Exchange rate when applicable.
+- Company information.
+- Customer information.
+- Billing address.
+- Shipping address.
+- Payment terms.
+- Salesperson.
+- Invoice template.
+- Notes.
+- Terms and conditions.
+- Attachments.
+- Authorized signature.
+- Company stamp.
+
+### Invoice line items
+
+Each invoice must support unlimited line items within configurable practical limits.
+
+Each line item must contain:
+
+- Serial number.
+- Product or service name.
+- Description.
+- HSN/SAC code.
+- Quantity.
+- Unit.
+- Unit price.
+- Discount percentage or fixed amount.
+- Discount amount.
+- Taxable amount.
+- GST rate.
+- CGST amount.
+- SGST amount.
+- IGST amount.
+- Cess amount when applicable.
+- Total line amount.
+
+Allow users to:
+
+- Add items.
+- Remove items.
+- Duplicate items.
+- Reorder items.
+- Search saved items.
+- Edit item descriptions.
+- Apply item-level discounts.
+- Apply different tax rates to different items.
+
+### Additional invoice charges
+
+Support:
+
+- Shipping charges.
+- Packaging charges.
+- Transportation charges.
+- Labour charges.
+- Installation charges.
+- Handling charges.
+- Custom additional charges.
+- Invoice-level discount.
+- Round-off adjustment.
+
+Additional charges must support appropriate tax treatment rather than automatically treating every charge as tax-free.
+
+---
+
+## 9. Invoice calculation engine
+
+Develop a centralized and thoroughly tested invoice calculation engine.
+
+Support:
+
+- Tax-inclusive pricing.
+- Tax-exclusive pricing.
+- Percentage discounts.
+- Fixed-value discounts.
+- Item-level discounts.
+- Invoice-level discounts.
+- Multiple tax rates.
+- GST and non-GST invoices.
+- Additional charges.
+- Tax exemptions.
+- Zero-rated supplies.
+- Manual round-off.
+- Automatic round-off.
+- Partial payments.
+- Credit note adjustments.
+
+### Calculation structure
+
+Calculate:
+
+1. Gross item amount = Quantity × Unit price.
+2. Item discount.
+3. Net item amount.
+4. Allocated invoice-level discount.
+5. Taxable value.
+6. Applicable taxes.
+7. Additional charges and applicable taxes.
+8. Invoice total before rounding.
+9. Round-off adjustment.
+10. Final invoice total.
+11. Total valid payments received.
+12. Applied credit notes.
+13. Outstanding balance.
+
+For tax-inclusive pricing, extract the taxable base and tax from the inclusive amount.
+
+Allocate invoice-level discounts proportionately across applicable line items before tax where required.
+
+Use decimal-safe calculations. Never rely on unrounded JavaScript floating-point arithmetic for financial values.
+
+Use appropriate MySQL DECIMAL columns and PHP decimal arithmetic.
+
+The backend must independently recalculate all submitted invoice totals.
+
+Never trust financial totals supplied by the mobile application.
+
+Include automated calculation tests covering discounts, taxes, decimal quantities, inclusive pricing, partial payments, credit notes and rounding.
+
+---
+
+## 10. GST and taxation
+
+Design the taxation module primarily for Indian businesses, while allowing configurable international tax systems.
+
+Support:
+
+- GST tax invoice.
+- Non-GST invoice.
+- Bill of supply.
+- Proforma invoice.
+- Export invoice where applicable.
+- Credit note.
+- Debit note.
+- Reverse charge indicator.
+- HSN/SAC codes.
+- GSTIN validation.
+- Place of supply.
+- Tax-inclusive and tax-exclusive pricing.
+- Configurable GST rates.
+- CGST.
+- SGST.
+- UTGST.
+- IGST.
+- Cess.
+- Exempt and zero-rated items.
+
+Determine applicable GST components using supplier location, place of supply and relevant transaction rules.
+
+Do not determine GST solely by comparing customer billing addresses.
+
+Include a tax summary grouped by tax rate and HSN/SAC where applicable.
+
+Support amount in words using Indian numbering conventions, such as lakh and crore.
+
+Keep tax rules configurable and verify statutory invoice requirements against current official GST documentation before production release.
+
+Do not claim government-certified GST compliance without appropriate verification.
+
+Treat government e-invoicing, IRN generation and e-way bill integration as optional future integrations.
+
+---
+
+## 11. Invoice numbering system
+
+Implement company-specific invoice numbering.
+
+Example formats:
+
+- INV-000001
+- INV/26-27/001
+- ABC/2026/0001
+- 2026-12-0001
+- Custom prefix and suffix.
+
+Support:
+
+- Financial-year-based numbering.
+- Calendar-year-based numbering.
+- Continuous numbering.
+- Separate sequences for invoices, quotations and credit notes.
+- Configurable sequence length.
+- Configurable starting number.
+
+Use database transactions and row-level locking for sequence allocation.
+
+Enforce unique invoice numbers within the applicable company and numbering series.
+
+Prevent duplicate numbers during concurrent requests.
+
+Do not reuse issued or cancelled invoice numbers.
+
+Preserve historical invoice numbers when editing invoice records.
+
+---
+
+## 12. Professional PDF invoice templates
+
+Create at least 10 genuinely distinct professional invoice templates.
+
+Each template must have a unique layout, typography, hierarchy and branding treatment.
+
+### Template 1: Classic Corporate
+
+- Traditional corporate layout.
+- Logo at the top left.
+- Invoice details at the top right.
+- Navy blue accents.
+- Structured item table.
+- Professional bank details footer.
+
+### Template 2: Modern Minimal
+
+- Clean white background.
+- Minimal borders.
+- Generous spacing.
+- Elegant typography.
+- Prominent total amount.
+
+### Template 3: Executive Dark
+
+- Dark navy header.
+- White content area.
+- Premium corporate appearance.
+- Gold or configurable accent colors.
+
+### Template 4: GST Professional
+
+- India-focused tax invoice.
+- Detailed GST breakdown.
+- HSN/SAC columns.
+- Place of supply.
+- Tax summary table.
+
+### Template 5: Freelancer
+
+- Personal branding.
+- Large invoice heading.
+- Simplified service item table.
+- Prominent payment information.
+
+### Template 6: Creative Studio
+
+- Modern asymmetric header.
+- Customizable accent colors.
+- Contemporary typography.
+- Suitable for designers and agencies.
+
+### Template 7: Industrial
+
+- Structured table-heavy layout.
+- Purchase order references.
+- Delivery information.
+- Detailed quantity and unit columns.
+
+### Template 8: Elegant Premium
+
+- Refined typography.
+- Subtle decorative lines.
+- Professional black and gold styling.
+- Suitable for luxury businesses.
+
+### Template 9: Compact Business
+
+- Space-efficient layout.
+- Suitable for invoices containing many items.
+- Compact summary and footer.
+
+### Template 10: Modern Blue
+
+- Modern blue accent blocks.
+- Clear billing and shipping sections.
+- Highlighted amount due.
+- Professional financial summary.
+
+### Template customization
+
+Allow users to customize:
+
+- Logo.
+- Primary color.
+- Secondary color.
+- Font selection from supported embedded fonts.
+- Font size.
+- Company signature.
+- Company stamp.
+- Header style.
+- Footer content.
+- Table style.
+- Visible columns.
+- Payment QR code.
+- Bank information.
+- Terms and conditions.
+- Watermark.
+
+Provide a template gallery with actual sample invoice thumbnails and full-screen previews.
+
+Allow setting a default template per company and overriding the template for individual invoices.
+
+### PDF requirements
+
+- A4 portrait as default.
+- Optional A4 landscape.
+- Optional Letter size.
+- Multi-page invoice support.
+- Repeating table headers.
+- Correct page breaks.
+- Page numbering.
+- Properly embedded fonts.
+- Correct rupee symbol rendering.
+- Unicode support.
+- High-resolution company logo.
+- Amount in words.
+- Professional spacing and alignment.
+- No clipped or overlapping content.
+- No blank unnecessary pages.
+- Long item description handling.
+- Print-friendly colors.
+- Optional draft, paid and cancelled watermarks.
+- Optional UPI payment QR code.
+- Consistent financial totals across templates.
+
+All templates must use a common normalized invoice data structure.
+
+Use versioned server-side templates for authoritative invoice PDFs.
+
+Support offline draft PDF previews using locally bundled templates.
+
+Maintain calculation and visual consistency between offline previews and final server-generated PDFs.
+
+Preserve issued invoice snapshots and generated PDF versions so that later changes to company profiles or templates do not silently modify historical invoices.
+
+---
+
+## 13. Invoice preview and export
+
+Implement a dedicated invoice preview screen.
+
+Features:
+
+- Full-screen PDF preview.
+- Zoom.
+- Page navigation.
+- Change template.
+- Change accent color.
+- Toggle supported optional sections.
+- Regenerate preview.
+- Download PDF.
+- Print.
+- Share through Android share sheet.
+- Share through WhatsApp when available.
+- Share through email.
+- Save to user-selected storage location.
+
+Use Android-compatible scoped storage APIs.
+
+Support file names such as:
+
+`CompanyName_Invoice_INV-2026-001_CustomerName.pdf`
+
+Sanitize file names and prevent unsafe file paths.
+
+Also support invoice data exports in CSV and XLSX formats.
+
+---
+
+## 14. Payment management
+
+Implement comprehensive invoice payment tracking.
+
+### Payment fields
+
+- Payment ID.
+- Payment receipt number.
+- Customer.
+- Invoice reference.
+- Payment date.
+- Payment amount.
+- Payment method.
+- Transaction reference.
+- Bank account.
+- Payment notes.
+- Attachment or payment proof.
+- Recorded by.
+- Payment status.
+
+### Payment methods
+
+- Cash.
+- UPI.
+- Bank transfer.
+- NEFT.
+- RTGS.
+- IMPS.
+- Cheque.
+- Credit card.
+- Debit card.
+- Other.
+
+### Payment functionality
+
+- Record full payment.
+- Record partial payment.
+- Record advance payment.
+- Allocate a payment across multiple invoices.
+- Track unallocated customer credits.
+- Generate payment receipts.
+- Export payment receipts as PDF.
+- Reverse incorrect payments with audit history.
+- View payment history.
+- Display outstanding balances.
+
+Automatically calculate invoice payment status:
+
+- Unpaid.
+- Partially paid.
+- Paid.
+- Overdue.
+
+Keep invoice lifecycle status separate from payment status.
+
+Do not allow payment allocations exceeding available payment balances or invoice balances unless handled through an explicit customer credit mechanism.
+
+Use database transactions to prevent concurrent payment allocation errors.
+
+---
+
+## 15. Invoice list and search
+
+Create a modern invoice listing screen.
+
+Each invoice card should display:
+
+- Invoice number.
+- Customer name.
+- Invoice date.
+- Due date.
+- Invoice total.
+- Amount paid.
+- Outstanding balance.
+- Status.
+- Quick action menu.
+
+Provide filters for:
+
+- Draft.
+- Issued.
+- Paid.
+- Unpaid.
+- Partially paid.
+- Overdue.
+- Cancelled.
+- Customer.
+- Invoice date range.
+- Due date range.
+- Financial year.
+- Amount range.
+
+Provide:
+
+- Search by invoice number, customer or reference.
+- Server-side pagination.
+- Infinite scrolling.
+- Pull-to-refresh.
+- Sorting.
+- Bulk PDF export.
+- Bulk CSV export.
+- Multi-selection.
+- Appropriate confirmation dialogs.
+
+---
+
+## 16. Quotations and estimates
+
+Implement quotation management using the same item and calculation engine.
+
+Features:
+
+- Create quotation.
+- Edit quotation.
+- Duplicate quotation.
+- Generate quotation PDF.
+- Share quotation.
+- Set validity date.
+- Mark as accepted.
+- Mark as rejected.
+- Mark as expired.
+- Convert quotation to invoice.
+
+When converting a quotation:
+
+- Preserve the original quotation.
+- Create a new invoice with its own numbering sequence.
+- Copy customer and item details.
+- Maintain a reference between the quotation and invoice.
+- Prevent accidental duplicate conversion.
+
+---
+
+## 17. Credit notes and debit notes
+
+Implement financial adjustment documents.
+
+Support:
+
+- Full invoice credit.
+- Partial invoice credit.
+- Item-level adjustments.
+- Tax adjustments.
+- Refund references.
+- Credit note PDF.
+- Debit note PDF.
+- Customer credit balance.
+- Invoice balance recalculation.
+
+Preserve the original issued invoice.
+
+Maintain a complete audit trail for all adjustments.
+
+---
+
+## 18. Recurring invoices
+
+Allow users to create recurring invoice schedules.
+
+Supported frequencies:
+
+- Weekly.
+- Monthly.
+- Quarterly.
+- Half-yearly.
+- Yearly.
+- Custom interval.
+
+Configuration:
+
+- Start date.
+- End date.
+- Next generation date.
+- Customer.
+- Invoice items.
+- Payment terms.
+- Default template.
+- Generate as draft or issue automatically.
+- Reminder preferences.
+
+Implement recurring generation using a PHP cron job.
+
+Use idempotency controls to prevent duplicate recurring invoices.
+
+Display upcoming recurring invoices in the dashboard.
+
+---
+
+## 19. Payment reminders and notifications
+
+Implement:
+
+- Upcoming due date reminders.
+- Overdue payment reminders.
+- Recurring invoice reminders.
+- Payment received notifications.
+- In-app notification center.
+
+Allow configurable reminder intervals:
+
+- Seven days before due date.
+- Three days before due date.
+- On due date.
+- Three days after due date.
+- Seven days after due date.
+- Custom schedule.
+
+Provide editable payment reminder message templates.
+
+Allow sharing reminders manually through WhatsApp and email.
+
+Do not automatically send messages to customers without appropriate authorization and configuration.
+
+Use Expo notifications for device reminders and server-side scheduling for reliable background workflows.
+
+---
+
+## 20. Reports and analytics
+
+Implement the following reports:
+
+- Sales summary.
+- Invoice register.
+- Payment register.
+- Outstanding invoice report.
+- Overdue invoice report.
+- Customer ledger.
+- Customer-wise sales.
+- Product-wise sales.
+- Monthly revenue.
+- Financial-year summary.
+- GST tax summary.
+- HSN/SAC summary.
+- Payment method summary.
+- Credit note register.
+- Cash collection report.
+- Outstanding aging report.
+
+Aging buckets:
+
+- Not yet due.
+- 1–30 days.
+- 31–60 days.
+- 61–90 days.
+- More than 90 days.
+
+Provide date filters, customer filters, financial-year filters and status filters.
+
+Support PDF, CSV and XLSX export.
+
+All reports must use consistent financial definitions and exclude cancelled transactions where appropriate.
+
+Do not label revenue minus incomplete expense data as actual business profit.
+
+---
+
+## 21. Offline functionality
+
+Use Expo SQLite to support offline workflows.
+
+Allow users to:
+
+- View previously synchronized invoices.
+- View cached customers.
+- View cached products.
+- Create draft invoices offline.
+- Edit local drafts.
+- Generate draft PDF previews.
+- Queue supported changes for synchronization.
+
+Implement:
+
+- Local UUIDs.
+- Synchronization queue.
+- Retry mechanism.
+- Exponential backoff.
+- Last synchronized timestamp.
+- Network status detection.
+- Conflict detection.
+- Idempotency keys.
+- Record version tracking.
+- Synchronization status indicators.
+
+Assign official invoice numbers only after successful server-side issuance.
+
+Offline invoices must remain drafts until validated by the backend.
+
+Never silently overwrite conflicting financial records.
+
+Provide a conflict resolution interface when required.
+
+Separate local data by user and company.
+
+Clear sensitive cached data appropriately on logout or account removal.
+
+---
+
+## 22. Team management and permissions
+
+Design the database and backend to support multiple users per company.
+
+Roles:
+
+- Owner.
+- Administrator.
+- Accountant.
+- Billing staff.
+- Viewer.
+
+Permissions:
+
+- View invoices.
+- Create invoices.
+- Edit invoices.
+- Cancel invoices.
+- Record payments.
+- Reverse payments.
+- Manage customers.
+- Manage products.
+- View reports.
+- Export reports.
+- Manage company settings.
+- Manage team members.
+
+Enforce all permissions on the backend.
+
+Never rely solely on hiding mobile UI elements.
+
+Allow company owners to invite, disable and remove team members.
+
+Prevent removal of the final company owner without ownership transfer.
+
+---
+
+## 23. MySQL database architecture
+
+Create a normalized relational database with foreign keys, indexes, unique constraints and appropriate data types.
+
+Required tables:
+
+### Authentication
+
+- users
+- user_sessions
+- refresh_tokens
+- email_verifications
+- password_resets
+- login_attempts
+- user_preferences
+- device_tokens
+
+### Company management
+
+- companies
+- company_members
+- company_settings
+- company_bank_accounts
+- company_sequences
+- roles
+- permissions
+- role_permissions
+
+### Customer and catalog
+
+- customers
+- customer_addresses
+- customer_credits
+- categories
+- products
+- units
+- tax_rates
+
+### Invoice management
+
+- invoices
+- invoice_items
+- invoice_charges
+- invoice_tax_summary
+- invoice_snapshots
+- invoice_revisions
+- invoice_attachments
+- invoice_pdf_versions
+- invoice_templates
+- company_template_settings
+
+### Payment management
+
+- payments
+- payment_allocations
+- payment_receipts
+- payment_reversals
+
+### Quotations
+
+- quotations
+- quotation_items
+- quotation_charges
+- quotation_tax_summary
+
+### Financial adjustments
+
+- credit_notes
+- credit_note_items
+- debit_notes
+- debit_note_items
+- credit_allocations
+
+### Automation
+
+- recurring_invoices
+- recurring_invoice_items
+- reminder_rules
+- reminder_logs
+- notifications
+
+### System
+
+- audit_logs
+- sync_operations
+- idempotency_keys
+- app_settings
+- file_uploads
+- schema_migrations
+
+### Database requirements
+
+- Include company_id in all tenant-specific tables.
+- Enforce company consistency in relationships.
+- Use BIGINT identifiers and UUIDs where appropriate.
+- Use DECIMAL for financial amounts.
+- Use suitable precision for quantity and unit prices.
+- Store timestamps in UTC.
+- Display dates using company time zone.
+- Include created_at and updated_at.
+- Include created_by and updated_by where applicable.
+- Include version fields for optimistic concurrency control.
+- Use soft deletion where appropriate.
+- Prevent cascading deletion of issued financial records.
+- Index company_id, customer_id, invoice_number, status, invoice_date and due_date.
+- Use composite indexes for common report queries.
+- Preserve immutable historical billing information through snapshots.
+
+Generate:
+
+- Complete schema.sql.
+- Migration scripts.
+- Seed data.
+- Sample company.
+- Sample customers.
+- Sample products.
+- Sample invoices.
+- Sample payments.
+- Ten invoice template definitions.
+- Entity relationship diagram.
+
+---
+
+## 24. PHP REST API architecture
+
+Use versioned REST APIs under `/api/v1/`.
+
+### Authentication APIs
+
+- POST /auth/register
+- POST /auth/login
+- POST /auth/refresh
+- POST /auth/logout
+- POST /auth/verify-email
+- POST /auth/forgot-password
+- POST /auth/reset-password
+- POST /auth/change-password
+- GET /auth/me
+- GET /auth/sessions
+- DELETE /auth/sessions/{id}
+
+### Company APIs
+
+- GET /companies
+- POST /companies
+- GET /companies/{id}
+- PUT /companies/{id}
+- POST /companies/{id}/archive
+- POST /companies/{id}/restore
+- GET /companies/{id}/settings
+- PUT /companies/{id}/settings
+- GET /companies/{id}/members
+- POST /companies/{id}/members
+
+### Dashboard APIs
+
+- GET /dashboard/summary
+- GET /dashboard/revenue
+- GET /dashboard/recent-activity
+- GET /dashboard/outstanding-aging
+
+### Customer APIs
+
+- GET /customers
+- POST /customers
+- GET /customers/{id}
+- PUT /customers/{id}
+- DELETE /customers/{id}
+- GET /customers/{id}/invoices
+- GET /customers/{id}/payments
+- GET /customers/{id}/statement
+
+### Product APIs
+
+- GET /products
+- POST /products
+- GET /products/{id}
+- PUT /products/{id}
+- DELETE /products/{id}
+- GET /categories
+- GET /units
+- GET /tax-rates
+
+### Invoice APIs
+
+- GET /invoices
+- POST /invoices
+- GET /invoices/{id}
+- PUT /invoices/{id}
+- DELETE /invoices/{id}
+- POST /invoices/{id}/issue
+- POST /invoices/{id}/duplicate
+- POST /invoices/{id}/cancel
+- POST /invoices/calculate
+- POST /invoices/{id}/generate-pdf
+- GET /invoices/{id}/pdf
+- GET /invoices/{id}/history
+- GET /invoices/{id}/payments
+
+### Payment APIs
+
+- GET /payments
+- POST /payments
+- GET /payments/{id}
+- POST /payments/{id}/allocate
+- POST /payments/{id}/reverse
+- GET /payments/{id}/receipt
+
+### Template APIs
+
+- GET /templates
+- GET /templates/{id}
+- GET /templates/{id}/preview
+- PUT /templates/{id}/preferences
+
+### Quotation APIs
+
+- GET /quotations
+- POST /quotations
+- GET /quotations/{id}
+- PUT /quotations/{id}
+- DELETE /quotations/{id}
+- POST /quotations/{id}/convert-to-invoice
+- GET /quotations/{id}/pdf
+
+### Additional APIs
+
+Implement complete endpoints for:
+
+- Credit notes.
+- Debit notes.
+- Recurring invoices.
+- Notifications.
+- Reminders.
+- Bank accounts.
+- Reports.
+- File uploads.
+- Team permissions.
+- Synchronization.
+- Data export.
+- Audit logs.
+
+### API standards
+
+Every endpoint must include:
+
+- Authentication where required.
+- Company membership validation.
+- Permission validation.
+- Request validation.
+- Prepared statements.
+- Consistent response structure.
+- Appropriate HTTP status codes.
+- Pagination where applicable.
+- Error handling.
+- Request identifiers.
+- Audit logging for sensitive operations.
+
+Standard JSON response:
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": {},
+  "errors": null,
+  "meta": {}
+}
+```
+
+Generate complete OpenAPI documentation and a Postman collection.
+
+---
+
+## 25. Mobile application folder structure
+
+Use a clean feature-based architecture.
+
+```text
+invoice-studio/
+├── app/
+│   ├── _layout.jsx
+│   ├── index.jsx
+│   ├── (auth)/
+│   │   ├── login.jsx
+│   │   ├── register.jsx
+│   │   ├── forgot-password.jsx
+│   │   └── reset-password.jsx
+│   ├── (onboarding)/
+│   │   ├── welcome.jsx
+│   │   ├── company-setup.jsx
+│   │   └── preferences.jsx
+│   └── (app)/
+│       ├── _layout.jsx
+│       ├── (tabs)/
+│       │   ├── _layout.jsx
+│       │   ├── dashboard.jsx
+│       │   ├── invoices.jsx
+│       │   ├── customers.jsx
+│       │   ├── payments.jsx
+│       │   └── more.jsx
+│       ├── invoices/
+│       ├── customers/
+│       ├── products/
+│       ├── quotations/
+│       ├── payments/
+│       ├── credit-notes/
+│       ├── recurring/
+│       ├── companies/
+│       ├── templates/
+│       ├── reports/
+│       ├── notifications/
+│       └── settings/
+├── src/
+│   ├── api/
+│   ├── assets/
+│   ├── components/
+│   │   ├── common/
+│   │   ├── forms/
+│   │   ├── charts/
+│   │   ├── invoices/
+│   │   └── payments/
+│   ├── constants/
+│   ├── database/
+│   ├── features/
+│   ├── hooks/
+│   ├── services/
+│   ├── stores/
+│   ├── templates/
+│   ├── theme/
+│   ├── utils/
+│   ├── validations/
+│   └── tests/
+├── assets/
+├── app.config.js
+├── eas.json
+├── package.json
+├── .env.example
+└── README.md
+```
+
+Use nested layouts and route protection.
+
+Avoid placing complex business logic directly inside screen components.
+
+---
+
+## 26. PHP backend folder structure
+
+```text
+backend/
+├── public/
+│   ├── index.php
+│   └── .htaccess
+├── api/
+│   └── v1/
+│       ├── auth/
+│       ├── companies/
+│       ├── dashboard/
+│       ├── customers/
+│       ├── products/
+│       ├── invoices/
+│       ├── payments/
+│       ├── quotations/
+│       ├── credit-notes/
+│       ├── templates/
+│       ├── recurring/
+│       ├── reports/
+│       ├── notifications/
+│       └── sync/
+├── config/
+├── middleware/
+├── helpers/
+├── services/
+│   ├── auth/
+│   ├── invoice/
+│   ├── calculation/
+│   ├── payment/
+│   ├── pdf/
+│   ├── reporting/
+│   └── notification/
+├── repositories/
+├── validators/
+├── templates/
+│   ├── invoices/
+│   ├── quotations/
+│   ├── receipts/
+│   └── credit-notes/
+├── database/
+│   ├── migrations/
+│   ├── seeds/
+│   └── schema.sql
+├── storage/
+│   ├── private/
+│   ├── pdf/
+│   ├── uploads/
+│   └── logs/
+├── cron/
+├── tests/
+├── vendor/
+├── composer.json
+├── .env.example
+└── README.md
+```
+
+Keep sensitive files, environment configuration, uploaded documents and generated PDFs outside the public web root.
+
+Provide a shared-hosting-compatible routing configuration.
+
+---
+
+## 27. UI/UX design system
+
+Create a modern, premium business application.
+
+### Design direction
+
+- Professional fintech-inspired interface.
+- Clean typography.
+- Spacious layouts.
+- Subtle animations.
+- Rounded cards.
+- Consistent spacing.
+- Clear financial hierarchy.
+- Accessible color contrast.
+- Minimal visual clutter.
+
+### Suggested color palette
+
+- Primary: #2563EB
+- Secondary: #7C3AED
+- Light background: #F8FAFC
+- Dark background: #0B1120
+- Dark surface: #111827
+- Success: #16A34A
+- Warning: #F59E0B
+- Error: #DC2626
+- Primary text: #0F172A
+- Secondary text: #64748B
+
+Support:
+
+- Light mode.
+- Dark mode.
+- System theme.
+- Configurable accent color.
+- Responsive layouts.
+- Android edge-to-edge support.
+- Safe area handling.
+- Keyboard-aware forms.
+- Accessible touch targets.
+- Reduced motion preferences.
+
+### Navigation
+
+Bottom navigation:
+
+1. Dashboard.
+2. Invoices.
+3. Customers.
+4. Payments.
+5. More.
+
+Include a floating create-invoice button or prominent quick action.
+
+### Invoice creation experience
+
+Use a structured multi-step form:
+
+- Step 1: Customer and invoice details.
+- Step 2: Products and services.
+- Step 3: Discounts, taxes and additional charges.
+- Step 4: Payment terms and notes.
+- Step 5: Template selection and preview.
+
+Provide a sticky invoice total summary.
+
+Allow navigation between steps without losing entered data.
+
+Automatically save unfinished invoices as drafts.
+
+### UI states
+
+Every screen must include appropriate:
+
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Retry buttons.
+- Offline indicators.
+- Success feedback.
+- Confirmation dialogs.
+- Form validation messages.
+- Unsaved changes warnings.
+
+Avoid unnecessary gradients, excessive animation and decorative effects that reduce business usability.
+
+---
+
+## 28. Settings module
+
+Organize settings into sections.
+
+### Account
+
+- Edit profile.
+- Change password.
+- Active sessions.
+- Biometric lock.
+- Logout.
+- Delete account.
+
+### Business
+
+- Manage companies.
+- Switch company.
+- Company information.
+- Company branding.
+- Bank accounts.
+- Team members.
+
+### Invoice preferences
+
+- Default template.
+- Invoice numbering.
+- Currency.
+- Date format.
+- Financial year.
+- Default tax.
+- Default discount.
+- Round-off.
+- Default notes.
+- Terms and conditions.
+- Payment terms.
+
+### Application
+
+- Theme.
+- Language.
+- Notifications.
+- Offline synchronization.
+- Storage management.
+
+### Data
+
+- Export business data.
+- Import customers.
+- Import products.
+- Backup.
+- Restore.
+- Synchronization history.
+
+### About
+
+- App version.
+- Privacy policy.
+- Terms of service.
+- Help and support.
+- Report a problem.
+
+---
+
+## 29. Security architecture
+
+Implement production-grade security.
+
+### Authentication
+
+- Secure password hashing using Argon2id or bcrypt.
+- Short-lived JWT access tokens.
+- Rotating refresh tokens.
+- Hashed refresh tokens in the database.
+- Refresh token reuse detection.
+- Session revocation.
+- Rate-limited authentication endpoints.
+- Secure password reset tokens.
+- Optional biometric application lock.
+
+### API security
+
+- HTTPS enforcement.
+- MySQLi prepared statements.
+- Strict input validation.
+- Output escaping.
+- Request size limits.
+- Rate limiting.
+- JWT signature and claim validation.
+- Company-level authorization.
+- Role-based access control.
+- Protection against IDOR and BOLA vulnerabilities.
+- Secure file uploads.
+- MIME type validation.
+- File size limits.
+- Path traversal prevention.
+- Safe PDF HTML rendering.
+- Protection against SSRF from remote image resources.
+- Restricted CORS for supported web clients.
+- CSRF protection where cookie-based authentication is used.
+
+### Multi-tenant security
+
+Every company-specific API must:
+
+1. Authenticate the user.
+2. Validate the requested company.
+3. Verify company membership.
+4. Verify the required permission.
+5. Scope all database queries to that company.
+
+Never trust a company_id supplied by the mobile application without authorization checks.
+
+### Data protection
+
+- Encrypt sensitive data where appropriate.
+- Store secrets outside source code.
+- Never log passwords or authentication tokens.
+- Protect PDF download endpoints.
+- Use expiring access links when public sharing is enabled.
+- Record audit logs for financial operations.
+- Implement secure backups.
+- Define data retention policies.
+
+---
+
+## 30. Audit trail and activity history
+
+Maintain audit logs for:
+
+- Login and logout.
+- Company creation and modification.
+- Invoice creation.
+- Invoice issuance.
+- Invoice revision.
+- Invoice cancellation.
+- Payment creation.
+- Payment reversal.
+- Credit note creation.
+- Permission changes.
+- Data exports.
+
+Each audit record should contain:
+
+- User ID.
+- Company ID.
+- Action.
+- Entity type.
+- Entity ID.
+- Previous values where appropriate.
+- Updated values where appropriate.
+- Timestamp.
+- Request identifier.
+- Device or session reference.
+
+Redact sensitive fields.
+
+Prevent ordinary users from modifying audit history.
+
+---
+
+## 31. Additional business features
+
+Implement or prepare the architecture for:
+
+- Customer statement generation.
+- Advance payments.
+- Payment receipts.
+- Invoice duplication.
+- Financial-year switching.
+- Custom invoice fields.
+- Invoice attachments.
+- Digital signature image.
+- Company stamp.
+- UPI payment QR codes.
+- CSV customer import.
+- CSV product import.
+- Bulk invoice export.
+- ZIP export of multiple invoice PDFs.
+- Customer-specific price lists.
+- Multiple currencies.
+- Multi-language support.
+- Public invoice viewing through secure links.
+- Customer invoice acknowledgment.
+- Custom business document templates.
+- Data portability.
+- Optional subscription and feature-limit architecture.
+
+Do not represent an uploaded signature image as a legally verified digital signature.
+
+Do not introduce mandatory paid services for core application functionality.
+
+---
+
+## 32. Testing requirements
+
+Create comprehensive automated tests.
+
+### Unit tests
+
+- Invoice calculations.
+- GST calculations.
+- Inclusive tax calculations.
+- Discounts.
+- Round-off.
+- Amount in words.
+- Invoice numbering.
+- Payment allocation.
+- Credit adjustments.
+- Date calculations.
+- Input validation.
+
+### Integration tests
+
+- Authentication.
+- Token refresh.
+- Company switching.
+- Customer CRUD.
+- Product CRUD.
+- Invoice creation.
+- Invoice issuance.
+- Payment recording.
+- PDF generation.
+- Report generation.
+- Offline synchronization.
+- Company data isolation.
+
+### Security tests
+
+- Unauthorized access.
+- Cross-company data access.
+- Invalid JWT tokens.
+- SQL injection.
+- Permission bypass.
+- File upload attacks.
+- Duplicate invoice creation.
+- Duplicate payment submission.
+- Concurrent invoice numbering.
+- Concurrent payment allocation.
+
+### PDF tests
+
+Test every template using:
+
+- One invoice item.
+- Fifty or more invoice items.
+- Long customer addresses.
+- Long company names.
+- Long item descriptions.
+- Missing optional fields.
+- GST and non-GST invoices.
+- Discounts.
+- Partial payments.
+- Multiple pages.
+- Unicode text.
+- Rupee symbols.
+
+Do not consider PDF functionality complete until all templates are visually inspected.
+
+---
+
+## 33. Performance requirements
+
+Implement:
+
+- Server-side pagination.
+- Indexed database queries.
+- Optimized report queries.
+- Lazy loading.
+- Virtualized lists.
+- Debounced search.
+- Image compression.
+- API response caching where appropriate.
+- Query invalidation.
+- Request cancellation.
+- Efficient PDF generation.
+- Background processing for large exports where supported.
+- Proper database connection handling.
+
+Prevent duplicate submissions using loading states and server-side idempotency controls.
+
+Avoid loading entire company invoice histories into mobile memory.
+
+---
+
+## 34. Deployment
+
+Provide complete deployment documentation.
+
+### Backend deployment
+
+Support:
+
+- Local Windows development.
+- XAMPP or equivalent local PHP environment.
+- Apache shared hosting.
+- Hostinger-compatible deployment.
+- Ubuntu VPS deployment.
+- MySQL database setup.
+- Composer installation.
+- Environment configuration.
+- HTTPS setup.
+- Cron job configuration.
+- File permissions.
+- Database backup and restoration.
+
+### Android deployment
+
+Provide:
+
+- Expo development setup.
+- Development build configuration.
+- EAS development profile.
+- EAS preview APK profile.
+- EAS production AAB profile.
+- Application icon configuration.
+- Splash screen configuration.
+- Android package identifier.
+- App version management.
+- Production environment configuration.
+- Google Play Store release checklist.
+- Privacy policy requirements.
+- Data safety disclosure checklist.
+
+Do not include real production secrets in source code or sample configuration.
+
+---
+
+## 35. Implementation phases
+
+### Phase 1: Project foundation
+
+- Architecture.
+- Folder structure.
+- Database schema.
+- API foundation.
+- Mobile navigation.
+- Design system.
+- Authentication.
+
+### Phase 2: Company and customer management
+
+- Company onboarding.
+- Multiple company profiles.
+- Company switching.
+- Company settings.
+- Customers.
+- Product catalog.
+
+### Phase 3: Core invoice engine
+
+- Invoice CRUD.
+- Invoice calculations.
+- GST configuration.
+- Invoice numbering.
+- Draft management.
+- Invoice preview.
+- Invoice lifecycle.
+
+### Phase 4: PDF generation
+
+- Common PDF engine.
+- Ten professional invoice templates.
+- Template gallery.
+- Customization.
+- PDF download.
+- Printing.
+- Sharing.
+
+### Phase 5: Payments and dashboard
+
+- Payment management.
+- Partial payments.
+- Payment receipts.
+- Outstanding balances.
+- Dashboard analytics.
+- Customer statements.
+
+### Phase 6: Extended billing
+
+- Quotations.
+- Credit notes.
+- Debit notes.
+- Recurring invoices.
+- Payment reminders.
+
+### Phase 7: Reports and offline synchronization
+
+- Reports.
+- PDF and Excel exports.
+- SQLite integration.
+- Offline drafts.
+- Synchronization engine.
+- Conflict resolution.
+
+### Phase 8: Security and production release
+
+- Team management.
+- Permissions.
+- Security audit.
+- Performance optimization.
+- Automated testing.
+- PDF visual testing.
+- Deployment.
+- Android release preparation.
+
+---
+
+## 36. Required deliverables
+
+Deliver the following:
+
+1. Complete React Native Expo application.
+2. Complete procedural PHP REST API backend.
+3. Complete MySQL database schema.
+4. Database migrations and seed scripts.
+5. Ten functional professional invoice templates.
+6. Invoice calculation engine.
+7. Authentication and authorization system.
+8. Multi-company management.
+9. Customer and product management.
+10. Payment tracking system.
+11. Dashboard and financial reports.
+12. Offline SQLite synchronization.
+13. OpenAPI documentation.
+14. Postman API collection.
+15. Automated tests.
+16. Sample demonstration data.
+17. Environment configuration examples.
+18. Backend deployment documentation.
+19. Android APK and AAB build configuration.
+20. Complete project README.
+21. Entity relationship diagram.
+22. Application architecture diagram.
+23. Security checklist.
+24. Production release checklist.
+
+---
+
+## 37. Development execution instructions
+
+Before writing code:
+
+1. Inspect the existing repository if available.
+2. Identify existing dependencies and reusable components.
+3. Prepare the system architecture.
+4. Prepare the database relationship model.
+5. Define invoice calculation rules.
+6. Define API contracts.
+7. Define application navigation.
+8. Create a phased implementation plan.
+
+Maintain the following project documentation:
+
+- README.md
+- ARCHITECTURE.md
+- DATABASE.md
+- API.md
+- SECURITY.md
+- IMPLEMENTATION_PLAN.md
+- PROGRESS.md
+- TESTING.md
+- CHANGELOG.md
+- DEPLOYMENT.md
+
+During development:
+
+- Implement features phase by phase.
+- Update progress documentation after each phase.
+- Write complete working code.
+- Avoid placeholder functionality.
+- Avoid hardcoded production data.
+- Do not leave important TODO comments unresolved.
+- Use reusable components and functions.
+- Follow consistent naming conventions.
+- Handle all expected error conditions.
+- Verify dependencies before installation.
+- Run tests after each major implementation.
+- Fix discovered issues before proceeding.
+- Preserve existing working functionality.
+- Never overwrite unrelated user code.
+- Document assumptions and architectural decisions.
+- Clearly distinguish completed, tested and unverified functionality.
+
+Do not merely describe how the application could be built.
+
+Actually create the application files, backend endpoints, database scripts, PDF templates, tests and deployment documentation.
+
+Begin with the architecture and implementation plan, then proceed with Phase 1. Continue through subsequent phases while maintaining a functional and testable a

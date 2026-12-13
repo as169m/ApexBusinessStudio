@@ -38,6 +38,7 @@ fun ProjectsScreen(
     var showAddProject by remember { mutableStateOf(false) }
     var projectQuery by remember { mutableStateOf("") }
     var statusFilter by remember { mutableStateOf("All") }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val currency = state.activeCompany?.currency ?: "INR"
     val masked = state.settings.maskFinancials
@@ -187,7 +188,18 @@ fun ProjectsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            ApexStatusChip(project.status, statusColorFor(project.status))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                ApexStatusChip(project.status, statusColorFor(project.status))
+                                ApexDeleteIconButton(
+                                    contentDescription = "Delete project ${project.name}",
+                                    tag = "delete_project_${project.id}",
+                                    onClick = {
+                                        pendingDelete = PendingDeleteTarget("Project", project.name) {
+                                            viewModel.deleteProject(project)
+                                        }
+                                    }
+                                )
+                            }
                         }
                         Spacer(Modifier.height(8.dp))
                         Text(project.techStack, style = MaterialTheme.typography.labelSmall, color = apexColors.cyanAccent)
@@ -230,6 +242,8 @@ fun ProjectsScreen(
             }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 
 @Composable
@@ -247,6 +261,7 @@ private fun Project360Workspace(
     var showManualTime by remember { mutableStateOf(false) }
     var showAddSprint by remember { mutableStateOf(false) }
     var showAddTestCase by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val apexColors = LocalApexColors.current
@@ -440,6 +455,15 @@ private fun Project360Workspace(
                                         ) { Text("Move -> ${kanbanColumns[idx + 1]}") }
                                     }
                                     OutlinedButton(onClick = { viewModel.logTaskHours(task, 1.0) }) { Text("+1h") }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete task ${task.title}",
+                                        tag = "delete_task_${task.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Task", task.title) {
+                                                viewModel.deleteTask(task)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -496,7 +520,18 @@ private fun Project360Workspace(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    ApexStatusChip(sprint.status, statusColorFor(sprint.status))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(sprint.status, statusColorFor(sprint.status))
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete sprint ${sprint.name}",
+                                            tag = "delete_sprint_${sprint.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Sprint", sprint.name) {
+                                                    viewModel.deleteSprint(sprint)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 if (sprint.goal.isNotBlank()) {
                                     Spacer(Modifier.height(6.dp))
@@ -594,7 +629,18 @@ private fun Project360Workspace(
                                         Text(tc.moduleName, style = MaterialTheme.typography.labelSmall, color = apexColors.cyanAccent)
                                         Text(tc.title, style = MaterialTheme.typography.titleMedium)
                                     }
-                                    ApexStatusChip(tc.status, chipColor)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(tc.status, chipColor)
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete QA test case ${tc.title}",
+                                            tag = "delete_testcase_${tc.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("QA Test Case", tc.title) {
+                                                    viewModel.deleteTestCase(tc)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 if (tc.expectedResult.isNotBlank()) {
                                     Spacer(Modifier.height(4.dp))
@@ -706,9 +752,20 @@ private fun Project360Workspace(
                                         Text("${ts.workCategory} • ${ts.workDate}", style = MaterialTheme.typography.titleSmall)
                                         Text(ts.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text("${ts.durationMinutes} min", style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily), color = apexColors.cyanAccent)
-                                        ApexStatusChip(if (ts.isBillable) "Billable" else "Internal", if (ts.isBillable) apexColors.success else apexColors.textMuted)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("${ts.durationMinutes} min", style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily), color = apexColors.cyanAccent)
+                                            ApexStatusChip(if (ts.isBillable) "Billable" else "Internal", if (ts.isBillable) apexColors.success else apexColors.textMuted)
+                                        }
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete timesheet entry",
+                                            tag = "delete_timesheet_${ts.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Timesheet Entry", "${ts.workCategory} (${ts.durationMinutes} min)") {
+                                                    viewModel.deleteTimesheet(ts)
+                                                }
+                                            }
+                                        )
                                     }
                                 }
                             }
@@ -740,7 +797,18 @@ private fun Project360Workspace(
                                         Text(cr.title, style = MaterialTheme.typography.titleMedium)
                                         Text("+${cr.additionalHours}h • +${formatInrFromPaise(cr.additionalCostPaise, currency, masked)}", style = MaterialTheme.typography.labelSmall, color = apexColors.success)
                                     }
-                                    ApexStatusChip(cr.status, statusColorFor(cr.status))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(cr.status, statusColorFor(cr.status))
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete change request ${cr.crNumber}",
+                                            tag = "delete_cr_${cr.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Change Request", "${cr.crNumber}: ${cr.title}") {
+                                                    viewModel.deleteChangeRequest(cr)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 if (cr.impactAnalysis.isNotBlank()) {
                                     Spacer(Modifier.height(6.dp))
@@ -787,12 +855,23 @@ private fun Project360Workspace(
                                             Text("Target: ${ms.targetDate}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         }
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(formatInrFromPaise(ms.amountPaise, currency, masked), style = MaterialTheme.typography.labelMedium, color = apexColors.success)
-                                        if (ms.billedInvoiceId != null) {
-                                            Spacer(Modifier.height(4.dp))
-                                            ApexStatusChip("Billed", apexColors.success)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(formatInrFromPaise(ms.amountPaise, currency, masked), style = MaterialTheme.typography.labelMedium, color = apexColors.success)
+                                            if (ms.billedInvoiceId != null) {
+                                                Spacer(Modifier.height(4.dp))
+                                                ApexStatusChip("Billed", apexColors.success)
+                                            }
                                         }
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete milestone ${ms.title}",
+                                            tag = "delete_milestone_${ms.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Milestone", ms.title) {
+                                                    viewModel.deleteMilestone(ms)
+                                                }
+                                            }
+                                        )
                                     }
                                 }
                                 if (ms.isCompleted && ms.billedInvoiceId == null && ms.amountPaise > 0L) {
@@ -834,7 +913,18 @@ private fun Project360Workspace(
                                         Text(bug.title, style = MaterialTheme.typography.titleMedium)
                                         Text("${bug.moduleName} • ${bug.environment} • Severity: ${bug.severity}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
-                                    ApexStatusChip(bug.status, statusColorFor(bug.status))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(bug.status, statusColorFor(bug.status))
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete bug ${bug.title}",
+                                            tag = "delete_bug_${bug.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Bug", bug.title) {
+                                                    viewModel.deleteBug(bug)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 if (bug.status != "Closed") {
                                     Spacer(Modifier.height(8.dp))
@@ -850,6 +940,8 @@ private fun Project360Workspace(
             }
         }
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 
     if (showAddTask) {
         var title by remember { mutableStateOf("") }

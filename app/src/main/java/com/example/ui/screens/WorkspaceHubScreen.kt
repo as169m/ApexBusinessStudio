@@ -75,6 +75,7 @@ fun WorkspaceHubScreen(
     val tiles = listOf(
         WorkspaceTile("clients", "Apex CRM", "${m.totalClients} clients • ${m.openLeads} leads", Icons.Default.People, apexColors.cyanAccent),
         WorkspaceTile("projects", "Project Manager", "${m.activeProjects} active • ${m.openTasks} tasks", Icons.Default.Workspaces, apexColors.violetAccent),
+        WorkspaceTile("invoice_studio", "Invoice Studio", "10 PDF templates • Wizard • Recurring", Icons.Default.Description, Color(0xFF2563EB)),
         WorkspaceTile("business_hub", "Business Hub", "${state.invoices.size} invoices • GST ledger", Icons.Default.AccountBalanceWallet, apexColors.success),
         WorkspaceTile("server_manager", "Server Manager", "${m.serversCount} servers • SSH library", Icons.Default.Dns, Color(0xFF38BDF8)),
         WorkspaceTile("website_monitor", "Website Monitor", "${m.monitorsUpCount}/${m.monitorsCount} UP • SSL probes", Icons.Default.MonitorHeart, if (m.monitorsDownCount > 0) apexColors.error else apexColors.success),

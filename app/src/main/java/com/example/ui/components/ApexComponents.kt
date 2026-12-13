@@ -416,3 +416,84 @@ fun statusColorFor(status: String): Color = when (status.lowercase()) {
     "planning", "qualified", "quotation sent", "code review", "investigating", "staging" -> Color(0xFF00D9FF)
     else -> Color(0xFF94A3B8)
 }
+
+data class PendingDeleteTarget(
+    val section: String,
+    val label: String,
+    val warning: String? = null,
+    val onConfirm: () -> Unit
+)
+
+@Composable
+fun ApexDeleteIconButton(
+    contentDescription: String,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val apexColors = LocalApexColors.current
+    IconButton(
+        onClick = onClick,
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .testTag(tag)
+    ) {
+        Icon(
+            imageVector = Icons.Default.DeleteOutline,
+            contentDescription = contentDescription,
+            tint = apexColors.error
+        )
+    }
+}
+
+@Composable
+fun ApexDeleteConfirmDialog(
+    target: PendingDeleteTarget?,
+    onDismiss: () -> Unit
+) {
+    if (target == null) return
+    val apexColors = LocalApexColors.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Default.DeleteForever,
+                contentDescription = null,
+                tint = apexColors.error
+            )
+        },
+        title = { Text("Delete ${target.section}?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Permanently remove \"${target.label}\" from your workspace?")
+                if (!target.warning.isNullOrBlank()) {
+                    Text(
+                        text = target.warning,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = apexColors.warning
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    target.onConfirm()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = apexColors.error,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier.testTag("confirm_delete_button")
+            ) {
+                Text("Delete")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("cancel_delete_button")) {
+                Text("Cancel")
+            }
+        }
+    )
+}

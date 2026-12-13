@@ -187,7 +187,19 @@ fun ApexAppShell(viewModel: ApexStudioViewModel) {
                             WorkspaceHubScreen(state = state, onNavigateRoute = navigateTo)
                         }
                         composable("business_hub") {
-                            BusinessHubScreen(state = state, viewModel = viewModel, onBack = { navController.popBackStack() })
+                            BusinessHubScreen(
+                                state = state,
+                                viewModel = viewModel,
+                                onOpenInvoiceStudio = { navigateTo("invoice_studio") },
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+                        composable("invoice_studio") {
+                            InvoiceStudioScreen(
+                                state = state,
+                                viewModel = viewModel,
+                                onBack = { navController.popBackStack() }
+                            )
                         }
                         composable("server_manager") {
                             InfrastructureScreen(state = state, viewModel = viewModel, initialTab = 0, onBack = { navController.popBackStack() })
@@ -267,10 +279,11 @@ fun ApexAppShell(viewModel: ApexStudioViewModel) {
                     Text("Create a record linked to ${state.activeCompany?.name}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(4.dp))
                     val quickActions = listOf(
+                        Triple("invoice_studio", "Invoice Studio (10 PDF Templates & Wizard)", Icons.Default.Description),
                         Triple("client", "New CRM Client", Icons.Default.PersonAdd),
                         Triple("lead", "New Sales Lead", Icons.AutoMirrored.Filled.TrendingUp),
                         Triple("project", "New Software Project", Icons.Default.Workspaces),
-                        Triple("invoice", "Issue GST Invoice", Icons.AutoMirrored.Filled.ReceiptLong),
+                        Triple("invoice", "Quick Single-Line GST Invoice", Icons.AutoMirrored.Filled.ReceiptLong),
                         Triple("expense", "Record Business Expense", Icons.Default.MoneyOff),
                         Triple("ticket", "Log Support Ticket", Icons.Default.SupportAgent),
                         Triple("kb", "New Knowledge SOP / Guide", Icons.AutoMirrored.Filled.MenuBook),
@@ -285,8 +298,11 @@ fun ApexAppShell(viewModel: ApexStudioViewModel) {
                             modifier = Modifier
                                 .clickable {
                                     showQuickAddSheet = false
-                                    if (key == "ai") navigateTo("ai_assistant")
-                                    else quickAddType = key
+                                    when (key) {
+                                        "ai" -> navigateTo("ai_assistant")
+                                        "invoice_studio" -> navigateTo("invoice_studio")
+                                        else -> quickAddType = key
+                                    }
                                 }
                                 .testTag("quick_add_$key")
                         )
@@ -496,6 +512,7 @@ private fun CommandPaletteDialog(
         Triple("business dashboard", "Open Executive Dashboard", "home"),
         Triple("clients list", "Open Apex CRM Clients & Pipeline", "clients"),
         Triple("projects active", "Open Project Manager & Kanban", "projects"),
+        Triple("invoice studio templates", "Open Invoice Studio, 10 PDF Templates & Recurring", "invoice_studio"),
         Triple("finance revenue", "Open Business Hub & GST Invoicing", "business_hub"),
         Triple("servers status", "Open Server Manager & SSH Snippets", "server_manager"),
         Triple("backups verify", "Open Server Backups & Restore Ledger", "server_manager"),

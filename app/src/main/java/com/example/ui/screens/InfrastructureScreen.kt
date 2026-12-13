@@ -61,6 +61,7 @@ fun InfrastructureScreen(
     var showAddBackup by remember { mutableStateOf(false) }
     var showAddMaintenance by remember { mutableStateOf(false) }
     var resolvingIncident by remember { mutableStateOf<IncidentEntity?>(null) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val apexColors = LocalApexColors.current
@@ -189,7 +190,8 @@ fun InfrastructureScreen(
                                 Spacer(Modifier.height(6.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     val sshCmd = "ssh root@${srv.hostname} -p ${srv.sshPort}"
                                     TextButton(
@@ -203,6 +205,17 @@ fun InfrastructureScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Text("Copy SSH Cmd")
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete server ${srv.displayName}",
+                                        tag = "delete_server_${srv.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Server",
+                                                label = srv.displayName,
+                                                onConfirm = { viewModel.deleteServer(srv) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -311,20 +324,37 @@ fun InfrastructureScreen(
                                     Text(mon.lastError, style = MaterialTheme.typography.bodySmall, color = apexColors.error)
                                 }
                                 Spacer(Modifier.height(10.dp))
-                                Button(
-                                    onClick = { viewModel.runLiveMonitorCheck(mon) },
-                                    enabled = !isChecking,
-                                    modifier = Modifier.fillMaxWidth().testTag("run_monitor_check_${mon.id}")
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (isChecking) {
-                                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                        Spacer(Modifier.width(8.dp))
-                                        Text("Probing endpoint...")
-                                    } else {
-                                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("Run Live Check Now")
+                                    Button(
+                                        onClick = { viewModel.runLiveMonitorCheck(mon) },
+                                        enabled = !isChecking,
+                                        modifier = Modifier.weight(1f).testTag("run_monitor_check_${mon.id}")
+                                    ) {
+                                        if (isChecking) {
+                                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text("Probing endpoint...")
+                                        } else {
+                                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Run Live Check Now")
+                                        }
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete monitor ${mon.displayName}",
+                                        tag = "delete_monitor_${mon.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Monitor",
+                                                label = mon.displayName,
+                                                onConfirm = { viewModel.deleteMonitor(mon) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -409,11 +439,29 @@ fun InfrastructureScreen(
                                     }
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Text(
-                                    "Deployed ${dateFmt.format(Date(dep.deployedAt))} • Status: ${dep.status}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = apexColors.textMuted
-                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "Deployed ${dateFmt.format(Date(dep.deployedAt))} • Status: ${dep.status}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = apexColors.textMuted,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete deployment ${dep.versionTag}",
+                                        tag = "delete_deployment_${dep.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Deployment",
+                                                label = "$projName • ${dep.versionTag}",
+                                                onConfirm = { viewModel.deleteDeployment(dep) }
+                                            )
+                                        }
+                                    )
+                                }
                                 if (dep.notes.isNotBlank()) {
                                     Spacer(Modifier.height(4.dp))
                                     Text(dep.notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -489,7 +537,11 @@ fun InfrastructureScreen(
                                     Text("Resolution: ${inc.resolutionNotes}", style = MaterialTheme.typography.bodySmall, color = apexColors.success)
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     OutlinedButton(
                                         onClick = {
                                             ApexPdfPrintEngine.printIncidentPostmortem(
@@ -539,6 +591,18 @@ fun InfrastructureScreen(
                                             Text("Resolve")
                                         }
                                     }
+                                    Spacer(Modifier.weight(1f))
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete incident ${inc.title}",
+                                        tag = "delete_incident_${inc.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Incident",
+                                                label = inc.title,
+                                                onConfirm = { viewModel.deleteIncident(inc) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -617,7 +681,11 @@ fun InfrastructureScreen(
                                     Text(dateFmt.format(Date(b.createdAt)), style = MaterialTheme.typography.labelSmall, color = apexColors.textMuted)
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     if (b.verificationStatus != "Verified") {
                                         Button(
                                             onClick = { viewModel.updateBackupVerification(b, "Verified", false) }
@@ -632,6 +700,18 @@ fun InfrastructureScreen(
                                             onClick = { viewModel.updateBackupVerification(b, "Failed", false) }
                                         ) { Text("Mark Failed") }
                                     }
+                                    Spacer(Modifier.weight(1f))
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete backup ${b.backupType}",
+                                        tag = "delete_backup_${b.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Server Backup",
+                                                label = "$srvName • ${b.backupType}",
+                                                onConfirm = { viewModel.deleteServerBackup(b) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -676,7 +756,11 @@ fun InfrastructureScreen(
                                     Text(win.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     OutlinedButton(
                                         onClick = {
                                             val advisory = ApexExportEngine.buildMaintenanceAdvisoryText(
@@ -710,6 +794,18 @@ fun InfrastructureScreen(
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                         ) { Text("Complete") }
                                     }
+                                    Spacer(Modifier.weight(1f))
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete maintenance window ${win.title}",
+                                        tag = "delete_maintenance_${win.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Maintenance Window",
+                                                label = win.title,
+                                                onConfirm = { viewModel.deleteMaintenanceWindow(win) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -899,6 +995,8 @@ fun InfrastructureScreen(
             dismissButton = { TextButton(onClick = { resolvingIncident = null }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 
 @Composable

@@ -41,6 +41,7 @@ fun CodeStudioScreen(
 ) {
     var tab by remember { mutableIntStateOf(0) }
     var showNewFile by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
     var selectedFileId by remember(state.codeFiles) {
         mutableStateOf(state.codeFiles.firstOrNull()?.id)
     }
@@ -254,9 +255,17 @@ fun CodeStudioScreen(
                             ) {
                                 Text("Save")
                             }
-                            IconButton(onClick = { viewModel.deleteCodeFile(activeFile) }) {
-                                Icon(Icons.Default.DeleteOutline, contentDescription = "Delete File", tint = apexColors.error, modifier = Modifier.size(18.dp))
-                            }
+                            ApexDeleteIconButton(
+                                contentDescription = "Delete file ${activeFile.fileName}",
+                                tag = "delete_code_file_${activeFile.id}",
+                                onClick = {
+                                    pendingDelete = PendingDeleteTarget(
+                                        section = "Code File",
+                                        label = "${activeFile.folderPath}${activeFile.fileName}",
+                                        onConfirm = { viewModel.deleteCodeFile(activeFile) }
+                                    )
+                                }
+                            )
                         }
 
                         if (!jsonValidationMsg.isNullOrBlank()) {
@@ -852,4 +861,6 @@ fun CodeStudioScreen(
             dismissButton = { TextButton(onClick = { showNewFile = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }

@@ -142,6 +142,137 @@ class ApexRepositoryTest {
         val savedQuote = repo.observeQuotations("comp-3").first().first()
         assertEquals("Accepted", savedQuote.status)
     }
+
+    @Test
+    fun deletePayment_recalculatesLinkedInvoiceBalanceAndStatus() = runTest {
+        repo.createCompanyWithTemplates(CompanyEntity(id = "comp-del-1", name = "Apex Vision"))
+
+        val invoice = InvoiceEntity(
+            id = "inv-del-1",
+            companyId = "comp-del-1",
+            clientId = "cli-1",
+            invoiceNumber = "APS/2026-27/0010",
+            subtotalPaise = 100000_00L,
+            cgstPaise = 9000_00L,
+            sgstPaise = 9000_00L,
+            totalPaise = 118000_00L,
+            status = "Issued",
+            issueDate = "01-06-2026",
+            dueDate = "15-06-2026"
+        )
+        repo.saveInvoice(invoice)
+
+        val p1 = PaymentEntity(
+            id = "pay-1",
+            companyId = "comp-del-1",
+            clientId = "cli-1",
+            invoiceId = "inv-del-1",
+            amountPaise = 50000_00L,
+            method = "UPI",
+            paymentDate = "05-06-2026"
+        )
+        val p2 = PaymentEntity(
+            id = "pay-2",
+            companyId = "comp-del-1",
+            clientId = "cli-1",
+            invoiceId = "inv-del-1",
+            amountPaise = 68000_00L,
+            method = "NEFT",
+            paymentDate = "08-06-2026"
+        )
+        repo.recordPayment(p1)
+        repo.recordPayment(p2)
+        assertEquals("Paid", repo.observeInvoices("comp-del-1").first().first().status)
+
+        repo.deletePayment(p2)
+        val afterFirstDelete = repo.observeInvoices("comp-del-1").first().first()
+        assertEquals("Partial", afterFirstDelete.status)
+        assertEquals(50000_00L, afterFirstDelete.paidPaise)
+
+        repo.deletePayment(p1)
+        val afterSecondDelete = repo.observeInvoices("comp-del-1").first().first()
+        assertEquals("Issued", afterSecondDelete.status)
+        assertEquals(0L, afterSecondDelete.paidPaise)
+        assertEquals(0, repo.observePayments("comp-del-1").first().size)
+    }
+
+    @Test
+    fun deleteInvoice_cleansUpLineItemsChargesAndStudioMeta() = runTest {
+        repo.createCompanyWithTemplates(CompanyEntity(id = "comp-del-2", name = "Apex Vision"))
+        val invoice = InvoiceEntity(
+            id = "inv-studio-1",
+            companyId = "comp-del-2",
+            clientId = "cli-1",
+            invoiceNumber = "APS/2026-27/0020",
+            subtotalPaise = 50000_00L,
+            totalPaise = 59000_00L,
+            status = "Issued",
+            issueDate = "01-06-2026",
+            dueDate = "15-06-2026"
+        )
+        repo.saveStudioInvoice(
+            invoice = invoice,
+            lineItems = listOf(
+                InvoiceLineItemEntity(
+                    companyId = "comp-del-2",
+                    invoiceId = "inv-studio-1",
+                    itemName = "Android Module",
+                    quantity = 1.0,
+                    unitPricePaise = 50000_00L,
+                    taxablePaise = 50000_00L,
+                    lineTotalPaise = 59000_00L
+                )
+            ),
+            charges = listOf(
+                InvoiceAdditionalChargeEntity(
+                    companyId = "comp-del-2",
+                    invoiceId = "inv-studio-1",
+                    label = "Deployment Fee",
+                    amountPaise = 1000_00L
+                )
+            ),
+            meta = InvoiceStudioMetaEntity(
+                invoiceId = "inv-studio-1",
+                companyId = "comp-del-2",
+                templateId = "modern_minimal"
+            )
+        )
+        assertEquals(1, repo.observeInvoiceLineItems("comp-del-2").first().size)
+        assertEquals(1, repo.observeInvoiceAdditionalCharges("comp-del-2").first().size)
+        assertEquals(1, repo.observeInvoiceStudioMeta("comp-del-2").first().size)
+
+        repo.deleteInvoice(invoice)
+        assertEquals(0, repo.observeInvoices("comp-del-2").first().size)
+        assertEquals(0, repo.observeInvoiceLineItems("comp-del-2").first().size)
+        assertEquals(0, repo.observeInvoiceAdditionalCharges("comp-del-2").first().size)
+        assertEquals(0, repo.observeInvoiceStudioMeta("comp-del-2").first().size)
+    }
+
+    @Test
+    fun universalDelete_removesRecordsAcrossModulesAndArchivesCompany() = runTest {
+        val comp1 = CompanyEntity(id = "comp-u1", name = "Studio One")
+        val comp2 = CompanyEntity(id = "comp-u2", name = "Studio Two")
+        repo.createCompanyWithTemplates(comp1)
+        repo.createCompanyWithTemplates(comp2)
+
+        val exp = ExpenseEntity(companyId = "comp-u1", category = "Cloud", vendor = "Hetzner VPS", amountPaise = 1000_00L, expenseDate = "01-06-2026")
+        repo.saveExpense(exp)
+        val ticket = SupportTicketEntity(companyId = "comp-u1", clientId = "cli-1", ticketNumber = "TKT-1", subject = "SSL Renewal")
+        repo.saveSupportTicket(ticket)
+        val note = CreditDebitNoteEntity(companyId = "comp-u1", invoiceId = "inv-1", clientId = "cli-1", noteType = "Credit Note", noteNumber = "CN-001", totalPaise = 500_00L, issueDate = "01-06-2026")
+        repo.saveCreditDebitNote(note)
+
+        repo.deleteExpense(exp)
+        repo.deleteSupportTicket(ticket)
+        repo.deleteCreditDebitNote(note)
+        repo.archiveCompany(comp2)
+
+        assertEquals(0, repo.observeExpenses("comp-u1").first().size)
+        assertEquals(0, repo.observeSupportTickets("comp-u1").first().size)
+        assertEquals(0, repo.observeCreditDebitNotes("comp-u1").first().size)
+        assertEquals(1, repo.observeCompanies().first().size)
+        assertEquals("comp-u1", repo.observeCompanies().first().first().id)
+    }
 }
 
 internal class InMemoryApexDao : ApexDao {
@@ -187,9 +318,12 @@ internal class InMemoryApexDao : ApexDao {
         flow.value = flow.value.filterNot { idOf(it) == idOf(item) } + item
     }
 
-    override fun observeCompanies(): Flow<List<CompanyEntity>> = companies
+    override fun observeCompanies(): Flow<List<CompanyEntity>> = companies.map { it.filter { c -> !c.isArchived } }
     override suspend fun countCompanies(): Int = companies.value.size
     override suspend fun upsertCompany(company: CompanyEntity) = upsertById(companies, company) { it.id }
+    override suspend fun archiveCompany(id: String) {
+        companies.value = companies.value.map { if (it.id == id) it.copy(isArchived = true) else it }
+    }
 
     override fun observeClients(companyId: String) = clients.map { it.filter { c -> c.companyId == companyId } }
     override suspend fun upsertClient(client: ClientEntity) = upsertById(clients, client) { it.id }
@@ -312,4 +446,78 @@ internal class InMemoryApexDao : ApexDao {
 
     override fun observePortfolioItems(companyId: String) = portfolioItems.map { it.filter { p -> p.companyId == companyId } }
     override suspend fun upsertPortfolioItem(item: PortfolioCaseStudyEntity) = upsertById(portfolioItems, item) { it.id }
+
+    private val studioLineItems = MutableStateFlow<List<InvoiceLineItemEntity>>(emptyList())
+    private val studioCharges = MutableStateFlow<List<InvoiceAdditionalChargeEntity>>(emptyList())
+    private val studioMeta = MutableStateFlow<List<InvoiceStudioMetaEntity>>(emptyList())
+    private val bankAccounts = MutableStateFlow<List<CompanyBankAccountEntity>>(emptyList())
+    private val creditDebitNotes = MutableStateFlow<List<CreditDebitNoteEntity>>(emptyList())
+    private val recurringInvoices = MutableStateFlow<List<RecurringInvoiceEntity>>(emptyList())
+
+    override fun observeInvoiceLineItems(companyId: String) = studioLineItems.map { it.filter { i -> i.companyId == companyId } }
+    override suspend fun getLineItemsForInvoice(invoiceId: String) = studioLineItems.value.filter { it.invoiceId == invoiceId }
+    override suspend fun upsertInvoiceLineItems(items: List<InvoiceLineItemEntity>) { items.forEach { upsertById(studioLineItems, it) { x -> x.id } } }
+    override suspend fun deleteLineItemsForInvoice(invoiceId: String) { studioLineItems.value = studioLineItems.value.filterNot { it.invoiceId == invoiceId } }
+
+    override fun observeInvoiceAdditionalCharges(companyId: String) = studioCharges.map { it.filter { c -> c.companyId == companyId } }
+    override suspend fun getAdditionalChargesForInvoice(invoiceId: String) = studioCharges.value.filter { it.invoiceId == invoiceId }
+    override suspend fun upsertInvoiceAdditionalCharges(charges: List<InvoiceAdditionalChargeEntity>) { charges.forEach { upsertById(studioCharges, it) { x -> x.id } } }
+    override suspend fun deleteAdditionalChargesForInvoice(invoiceId: String) { studioCharges.value = studioCharges.value.filterNot { it.invoiceId == invoiceId } }
+
+    override fun observeInvoiceStudioMeta(companyId: String) = studioMeta.map { it.filter { m -> m.companyId == companyId } }
+    override suspend fun getInvoiceStudioMeta(invoiceId: String) = studioMeta.value.firstOrNull { it.invoiceId == invoiceId }
+    override suspend fun upsertInvoiceStudioMeta(meta: InvoiceStudioMetaEntity) = upsertById(studioMeta, meta) { it.invoiceId }
+    override suspend fun deleteInvoiceStudioMeta(invoiceId: String) { studioMeta.value = studioMeta.value.filterNot { it.invoiceId == invoiceId } }
+
+    override suspend fun deleteDraftInvoice(invoiceId: String): Int {
+        val before = invoices.value.size
+        invoices.value = invoices.value.filterNot { it.id == invoiceId && it.status == "Draft" && it.paidPaise == 0L }
+        return before - invoices.value.size
+    }
+
+    override fun observeCompanyBankAccounts(companyId: String) = bankAccounts.map { it.filter { b -> b.companyId == companyId } }
+    override suspend fun upsertCompanyBankAccount(account: CompanyBankAccountEntity) = upsertById(bankAccounts, account) { it.id }
+    override suspend fun clearDefaultBankAccounts(companyId: String) {
+        bankAccounts.value = bankAccounts.value.map { if (it.companyId == companyId) it.copy(isDefault = false) else it }
+    }
+    override suspend fun markDefaultBankAccount(id: String, companyId: String) {
+        bankAccounts.value = bankAccounts.value.map { if (it.companyId == companyId && it.id == id) it.copy(isDefault = true) else it }
+    }
+    override suspend fun deleteCompanyBankAccount(id: String) { bankAccounts.value = bankAccounts.value.filterNot { it.id == id } }
+
+    override fun observeCreditDebitNotes(companyId: String) = creditDebitNotes.map { it.filter { n -> n.companyId == companyId } }
+    override suspend fun upsertCreditDebitNote(note: CreditDebitNoteEntity) = upsertById(creditDebitNotes, note) { it.id }
+
+    override fun observeRecurringInvoices(companyId: String) = recurringInvoices.map { it.filter { r -> r.companyId == companyId } }
+    override suspend fun upsertRecurringInvoice(schedule: RecurringInvoiceEntity) = upsertById(recurringInvoices, schedule) { it.id }
+    override suspend fun deleteRecurringInvoice(id: String) { recurringInvoices.value = recurringInvoices.value.filterNot { it.id == id } }
+
+    override suspend fun deleteFollowUp(id: String) { followUps.value = followUps.value.filterNot { it.id == id } }
+    override suspend fun deleteService(id: String) { services.value = services.value.filterNot { it.id == id } }
+    override suspend fun deleteQuotation(id: String) { quotations.value = quotations.value.filterNot { it.id == id } }
+    override suspend fun deleteBug(id: String) { bugs.value = bugs.value.filterNot { it.id == id } }
+    override suspend fun deleteMilestone(id: String) { milestones.value = milestones.value.filterNot { it.id == id } }
+    override suspend fun deleteInvoice(id: String) { invoices.value = invoices.value.filterNot { it.id == id } }
+    override suspend fun deletePayment(id: String) { payments.value = payments.value.filterNot { it.id == id } }
+    override suspend fun deleteExpense(id: String) { expenses.value = expenses.value.filterNot { it.id == id } }
+    override suspend fun deleteRenewal(id: String) { renewals.value = renewals.value.filterNot { it.id == id } }
+    override suspend fun deleteIncident(id: String) { incidents.value = incidents.value.filterNot { it.id == id } }
+    override suspend fun deleteKnowledgeArticle(id: String) { knowledge.value = knowledge.value.filterNot { it.id == id } }
+    override suspend fun deleteCampaign(id: String) { campaigns.value = campaigns.value.filterNot { it.id == id } }
+    override suspend fun deleteContentPost(id: String) { posts.value = posts.value.filterNot { it.id == id } }
+    override suspend fun deleteSupportTicket(id: String) { tickets.value = tickets.value.filterNot { it.id == id } }
+    override suspend fun deleteClientContact(id: String) { contacts.value = contacts.value.filterNot { it.id == id } }
+    override suspend fun deleteContract(id: String) { contracts.value = contracts.value.filterNot { it.id == id } }
+    override suspend fun deleteChangeRequest(id: String) { changeRequests.value = changeRequests.value.filterNot { it.id == id } }
+    override suspend fun deleteTimesheet(id: String) { timesheets.value = timesheets.value.filterNot { it.id == id } }
+    override suspend fun deleteVendor(id: String) { vendors.value = vendors.value.filterNot { it.id == id } }
+    override suspend fun deleteDeployment(id: String) { deployments.value = deployments.value.filterNot { it.id == id } }
+    override suspend fun deleteAutomation(id: String) { automations.value = automations.value.filterNot { it.id == id } }
+    override suspend fun deleteCommunicationLog(id: String) { commLogs.value = commLogs.value.filterNot { it.id == id } }
+    override suspend fun deleteSprint(id: String) { sprints.value = sprints.value.filterNot { it.id == id } }
+    override suspend fun deleteTestCase(id: String) { testCases.value = testCases.value.filterNot { it.id == id } }
+    override suspend fun deleteServerBackup(id: String) { serverBackups.value = serverBackups.value.filterNot { it.id == id } }
+    override suspend fun deleteMaintenanceWindow(id: String) { maintenanceWindows.value = maintenanceWindows.value.filterNot { it.id == id } }
+    override suspend fun deletePortfolioItem(id: String) { portfolioItems.value = portfolioItems.value.filterNot { it.id == id } }
+    override suspend fun deleteCreditDebitNote(id: String) { creditDebitNotes.value = creditDebitNotes.value.filterNot { it.id == id } }
 }

@@ -757,4 +757,157 @@ CREATE TABLE IF NOT EXISTS activity_logs (
     CONSTRAINT fk_activity_logs_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ============================================================================
+-- 8. INVOICE STUDIO (MULTI-LINE GST, TEMPLATES, BANKS, NOTES, RECURRING)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS company_sequences (
+    company_id VARCHAR(36) NOT NULL,
+    doc_type VARCHAR(32) NOT NULL DEFAULT 'INVOICE',
+    prefix VARCHAR(64) NOT NULL DEFAULT 'INV/2026-27/',
+    last_number INT NOT NULL DEFAULT 0,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (company_id, doc_type),
+    CONSTRAINT fk_sequences_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS invoice_line_items (
+    id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    invoice_id VARCHAR(36) NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    item_name VARCHAR(220) NOT NULL,
+    description TEXT NULL,
+    hsn_sac VARCHAR(32) NOT NULL DEFAULT '998314',
+    quantity DOUBLE NOT NULL DEFAULT 1.0,
+    unit VARCHAR(32) NOT NULL DEFAULT 'Nos',
+    unit_price_paise BIGINT NOT NULL DEFAULT 0,
+    discount_mode VARCHAR(16) NOT NULL DEFAULT 'PERCENT',
+    discount_value DOUBLE NOT NULL DEFAULT 0.0,
+    gst_rate_percent INT NOT NULL DEFAULT 18,
+    cess_percent DOUBLE NOT NULL DEFAULT 0.0,
+    taxable_paise BIGINT NOT NULL DEFAULT 0,
+    cgst_paise BIGINT NOT NULL DEFAULT 0,
+    sgst_paise BIGINT NOT NULL DEFAULT 0,
+    igst_paise BIGINT NOT NULL DEFAULT 0,
+    cess_paise BIGINT NOT NULL DEFAULT 0,
+    line_total_paise BIGINT NOT NULL DEFAULT 0,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_line_items_invoice (company_id, invoice_id, sort_order),
+    CONSTRAINT fk_line_items_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE,
+    CONSTRAINT fk_line_items_invoice FOREIGN KEY (invoice_id) REFERENCES invoices (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS invoice_additional_charges (
+    id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    invoice_id VARCHAR(36) NOT NULL,
+    label VARCHAR(160) NOT NULL,
+    amount_paise BIGINT NOT NULL DEFAULT 0,
+    gst_rate_percent INT NOT NULL DEFAULT 0,
+    tax_paise BIGINT NOT NULL DEFAULT 0,
+    total_paise BIGINT NOT NULL DEFAULT 0,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_charges_invoice (company_id, invoice_id),
+    CONSTRAINT fk_charges_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE,
+    CONSTRAINT fk_charges_invoice FOREIGN KEY (invoice_id) REFERENCES invoices (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS invoice_studio_meta (
+    id VARCHAR(36) NOT NULL,
+    invoice_id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    template_id VARCHAR(48) NOT NULL DEFAULT 'gst_professional',
+    accent_color_hex VARCHAR(16) NOT NULL DEFAULT '#2563EB',
+    page_size VARCHAR(32) NOT NULL DEFAULT 'A4 Portrait',
+    pricing_mode VARCHAR(24) NOT NULL DEFAULT 'EXCLUSIVE',
+    place_of_supply VARCHAR(80) NOT NULL DEFAULT '',
+    po_number VARCHAR(80) NOT NULL DEFAULT '',
+    reference_number VARCHAR(80) NOT NULL DEFAULT '',
+    delivery_note VARCHAR(120) NOT NULL DEFAULT '',
+    salesperson VARCHAR(120) NOT NULL DEFAULT '',
+    reverse_charge TINYINT(1) NOT NULL DEFAULT 0,
+    invoice_discount_mode VARCHAR(16) NOT NULL DEFAULT 'FIXED',
+    invoice_discount_value DOUBLE NOT NULL DEFAULT 0.0,
+    auto_round_off TINYINT(1) NOT NULL DEFAULT 1,
+    round_off_paise BIGINT NOT NULL DEFAULT 0,
+    terms_and_conditions TEXT NULL,
+    bank_account_id VARCHAR(36) NULL,
+    watermark VARCHAR(32) NOT NULL DEFAULT 'NONE',
+    revision_count INT NOT NULL DEFAULT 1,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_studio_meta_invoice (invoice_id),
+    KEY idx_studio_meta_company (company_id),
+    CONSTRAINT fk_studio_meta_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE,
+    CONSTRAINT fk_studio_meta_invoice FOREIGN KEY (invoice_id) REFERENCES invoices (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS company_bank_accounts (
+    id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    account_holder_name VARCHAR(160) NOT NULL,
+    bank_name VARCHAR(160) NOT NULL,
+    branch VARCHAR(160) NOT NULL DEFAULT '',
+    account_number VARCHAR(64) NOT NULL,
+    ifsc_code VARCHAR(32) NOT NULL DEFAULT '',
+    swift_code VARCHAR(32) NOT NULL DEFAULT '',
+    upi_id VARCHAR(120) NOT NULL DEFAULT '',
+    is_default TINYINT(1) NOT NULL DEFAULT 0,
+    created_at BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_bank_accounts_company (company_id),
+    CONSTRAINT fk_bank_accounts_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS credit_debit_notes (
+    id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    invoice_id VARCHAR(36) NOT NULL,
+    client_id VARCHAR(36) NOT NULL,
+    note_type VARCHAR(24) NOT NULL DEFAULT 'Credit Note',
+    note_number VARCHAR(64) NOT NULL,
+    reason TEXT NULL,
+    subtotal_paise BIGINT NOT NULL DEFAULT 0,
+    gst_rate_percent INT NOT NULL DEFAULT 18,
+    tax_paise BIGINT NOT NULL DEFAULT 0,
+    total_paise BIGINT NOT NULL DEFAULT 0,
+    refund_reference VARCHAR(120) NOT NULL DEFAULT '',
+    status VARCHAR(32) NOT NULL DEFAULT 'Applied',
+    issue_date VARCHAR(32) NOT NULL DEFAULT '',
+    created_at BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_cdn_company_invoice (company_id, invoice_id),
+    CONSTRAINT fk_cdn_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE,
+    CONSTRAINT fk_cdn_invoice FOREIGN KEY (invoice_id) REFERENCES invoices (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS recurring_invoices (
+    id VARCHAR(36) NOT NULL,
+    company_id VARCHAR(36) NOT NULL,
+    client_id VARCHAR(36) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    frequency VARCHAR(32) NOT NULL DEFAULT 'Monthly',
+    start_date VARCHAR(32) NOT NULL DEFAULT '',
+    end_date VARCHAR(32) NOT NULL DEFAULT '',
+    next_run_date VARCHAR(32) NOT NULL DEFAULT '',
+    amount_paise BIGINT NOT NULL DEFAULT 0,
+    gst_rate_percent INT NOT NULL DEFAULT 18,
+    gst_type VARCHAR(32) NOT NULL DEFAULT 'CGST+SGST',
+    template_id VARCHAR(48) NOT NULL DEFAULT 'gst_professional',
+    auto_issue TINYINT(1) NOT NULL DEFAULT 0,
+    status VARCHAR(32) NOT NULL DEFAULT 'Active',
+    generated_count INT NOT NULL DEFAULT 0,
+    notes TEXT NULL,
+    created_at BIGINT NOT NULL,
+    updated_at BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_recurring_company_status (company_id, status, next_run_date),
+    CONSTRAINT fk_recurring_company FOREIGN KEY (company_id) REFERENCES companies (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

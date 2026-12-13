@@ -36,6 +36,7 @@ fun KnowledgeBaseScreen(
     var query by remember { mutableStateOf("") }
     var filterType by remember { mutableStateOf("All") }
     var showAddArticle by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -137,7 +138,8 @@ fun KnowledgeBaseScreen(
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             TextButton(
                                 onClick = { clipboard.setText(AnnotatedString(articlePayload)) },
@@ -162,6 +164,17 @@ fun KnowledgeBaseScreen(
                                 Spacer(Modifier.width(4.dp))
                                 Text("Share")
                             }
+                            ApexDeleteIconButton(
+                                contentDescription = "Delete article ${art.title}",
+                                tag = "delete_kb_${art.id}",
+                                onClick = {
+                                    pendingDelete = PendingDeleteTarget(
+                                        section = "Knowledge Article",
+                                        label = art.title,
+                                        onConfirm = { viewModel.deleteKnowledgeArticle(art) }
+                                    )
+                                }
+                            )
                         }
                     }
                 }
@@ -206,6 +219,8 @@ fun KnowledgeBaseScreen(
             dismissButton = { TextButton(onClick = { showAddArticle = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 
 @Composable
@@ -220,6 +235,7 @@ fun MarketingStudioScreen(
     var showAddPost by remember { mutableStateOf(false) }
     var showAddPortfolio by remember { mutableStateOf(false) }
     var editingCampaign by remember { mutableStateOf<MarketingCampaignEntity?>(null) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -369,7 +385,20 @@ fun MarketingStudioScreen(
                                     ) {
                                         Text("Published")
                                     }
+                                } else {
+                                    Spacer(Modifier.weight(1f))
                                 }
+                                ApexDeleteIconButton(
+                                    contentDescription = "Delete post ${post.title}",
+                                    tag = "delete_post_${post.id}",
+                                    onClick = {
+                                        pendingDelete = PendingDeleteTarget(
+                                            section = "Content Post",
+                                            label = post.title,
+                                            onConfirm = { viewModel.deleteContentPost(post) }
+                                        )
+                                    }
+                                )
                             }
                         }
                     }
@@ -438,16 +467,30 @@ fun MarketingStudioScreen(
                                 Text(
                                     "Start: ${camp.startDate} • ${cMetrics.budgetUtilizationPercent}% utilized",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = apexColors.textMuted
+                                    color = apexColors.textMuted,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                OutlinedButton(
-                                    onClick = { editingCampaign = camp },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                    modifier = Modifier.testTag("edit_campaign_${camp.id}")
-                                ) {
-                                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Update Metrics")
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    OutlinedButton(
+                                        onClick = { editingCampaign = camp },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.testTag("edit_campaign_${camp.id}")
+                                    ) {
+                                        Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Update Metrics")
+                                    }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete campaign ${camp.name}",
+                                        tag = "delete_campaign_${camp.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Marketing Campaign",
+                                                label = camp.name,
+                                                onConfirm = { viewModel.deleteCampaign(camp) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -557,6 +600,17 @@ fun MarketingStudioScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Text("Share")
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete case study ${item.projectName}",
+                                        tag = "delete_portfolio_${item.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Portfolio Case Study",
+                                                label = item.projectName,
+                                                onConfirm = { viewModel.deletePortfolioItem(item) }
+                                            )
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -728,4 +782,6 @@ fun MarketingStudioScreen(
             dismissButton = { TextButton(onClick = { editingCampaign = null }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }

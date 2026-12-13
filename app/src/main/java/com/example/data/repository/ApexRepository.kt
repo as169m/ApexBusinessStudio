@@ -47,6 +47,12 @@ class ApexRepository(private val dao: ApexDao) {
     fun observeServerBackups(companyId: String): Flow<List<ServerBackupEntity>> = dao.observeServerBackups(companyId)
     fun observeMaintenanceWindows(companyId: String): Flow<List<MaintenanceWindowEntity>> = dao.observeMaintenanceWindows(companyId)
     fun observePortfolioItems(companyId: String): Flow<List<PortfolioCaseStudyEntity>> = dao.observePortfolioItems(companyId)
+    fun observeInvoiceLineItems(companyId: String): Flow<List<InvoiceLineItemEntity>> = dao.observeInvoiceLineItems(companyId)
+    fun observeInvoiceAdditionalCharges(companyId: String): Flow<List<InvoiceAdditionalChargeEntity>> = dao.observeInvoiceAdditionalCharges(companyId)
+    fun observeInvoiceStudioMeta(companyId: String): Flow<List<InvoiceStudioMetaEntity>> = dao.observeInvoiceStudioMeta(companyId)
+    fun observeCompanyBankAccounts(companyId: String): Flow<List<CompanyBankAccountEntity>> = dao.observeCompanyBankAccounts(companyId)
+    fun observeCreditDebitNotes(companyId: String): Flow<List<CreditDebitNoteEntity>> = dao.observeCreditDebitNotes(companyId)
+    fun observeRecurringInvoices(companyId: String): Flow<List<RecurringInvoiceEntity>> = dao.observeRecurringInvoices(companyId)
 
     suspend fun createCompanyWithTemplates(company: CompanyEntity): CompanyEntity {
         dao.upsertCompany(company)
@@ -632,6 +638,323 @@ echo json_encode([
             operation = "IMPORT"
         )
         return total
+    }
+
+    // ========================================================================
+    // INVOICE STUDIO REPOSITORY OPERATIONS
+    // ========================================================================
+
+    suspend fun saveStudioInvoice(
+        invoice: InvoiceEntity,
+        lineItems: List<InvoiceLineItemEntity>,
+        charges: List<InvoiceAdditionalChargeEntity>,
+        meta: InvoiceStudioMetaEntity,
+        isUpdate: Boolean = false
+    ) {
+        dao.upsertInvoice(invoice)
+        dao.deleteLineItemsForInvoice(invoice.id)
+        if (lineItems.isNotEmpty()) {
+            dao.upsertInvoiceLineItems(lineItems.mapIndexed { idx, it -> it.copy(invoiceId = invoice.id, companyId = invoice.companyId, sortOrder = idx) })
+        }
+        dao.deleteAdditionalChargesForInvoice(invoice.id)
+        if (charges.isNotEmpty()) {
+            dao.upsertInvoiceAdditionalCharges(charges.map { it.copy(invoiceId = invoice.id, companyId = invoice.companyId) })
+        }
+        dao.upsertInvoiceStudioMeta(meta.copy(invoiceId = invoice.id, companyId = invoice.companyId, updatedAt = System.currentTimeMillis()))
+        logAndQueue(
+            companyId = invoice.companyId,
+            module = "Invoice Studio",
+            entityTitle = invoice.invoiceNumber,
+            actionSummary = "${if (isUpdate) "Updated" else "Created"} ${invoice.status} invoice (${lineItems.size} items, tpl=${meta.templateId})",
+            entityType = "invoice",
+            entityId = invoice.id,
+            operation = if (isUpdate) "UPDATE" else "CREATE"
+        )
+    }
+
+    suspend fun issueDraftInvoice(invoice: InvoiceEntity, officialInvoiceNumber: String): InvoiceEntity {
+        val updated = invoice.copy(
+            invoiceNumber = if (invoice.invoiceNumber.startsWith("DRAFT-")) officialInvoiceNumber else invoice.invoiceNumber,
+            status = "Issued"
+        )
+        dao.upsertInvoice(updated)
+        val existingMeta = dao.getInvoiceStudioMeta(invoice.id)
+        if (existingMeta != null) {
+            dao.upsertInvoiceStudioMeta(existingMeta.copy(watermark = "NONE", updatedAt = System.currentTimeMillis()))
+        }
+        logAndQueue(
+            companyId = updated.companyId,
+            module = "Invoice Studio",
+            entityTitle = updated.invoiceNumber,
+            actionSummary = "Finalized & issued draft invoice",
+            entityType = "invoice",
+            entityId = updated.id,
+            operation = "UPDATE"
+        )
+        return updated
+    }
+
+    suspend fun duplicateStudioInvoice(source: InvoiceEntity, newDraftNumber: String): InvoiceEntity {
+        val newId = newUuid()
+        val copyInvoice = source.copy(
+            id = newId,
+            invoiceNumber = newDraftNumber,
+            paidPaise = 0L,
+            status = "Draft",
+            issueDate = todayDdMmYyyy(),
+            createdAt = System.currentTimeMillis()
+        )
+        val srcItems = dao.getLineItemsForInvoice(source.id).map { it.copy(id = newUuid(), invoiceId = newId) }
+        val srcCharges = dao.getAdditionalChargesForInvoice(source.id).map { it.copy(id = newUuid(), invoiceId = newId) }
+        val srcMeta = (dao.getInvoiceStudioMeta(source.id) ?: InvoiceStudioMetaEntity(invoiceId = newId, companyId = source.companyId))
+            .copy(invoiceId = newId, watermark = "DRAFT", revisionCount = 1, updatedAt = System.currentTimeMillis())
+
+        saveStudioInvoice(copyInvoice, srcItems, srcCharges, srcMeta, isUpdate = false)
+        return copyInvoice
+    }
+
+    suspend fun deleteDraftInvoice(invoice: InvoiceEntity): Boolean {
+        if (!invoice.status.equals("Draft", ignoreCase = true) || invoice.paidPaise > 0L) return false
+        val deleted = dao.deleteDraftInvoice(invoice.id)
+        if (deleted > 0) {
+            dao.deleteLineItemsForInvoice(invoice.id)
+            dao.deleteAdditionalChargesForInvoice(invoice.id)
+            dao.deleteInvoiceStudioMeta(invoice.id)
+            logAndQueue(
+                companyId = invoice.companyId,
+                module = "Invoice Studio",
+                entityTitle = invoice.invoiceNumber,
+                actionSummary = "Deleted draft invoice",
+                entityType = "invoice",
+                entityId = invoice.id,
+                operation = "DELETE"
+            )
+            return true
+        }
+        return false
+    }
+
+    suspend fun saveBankAccount(account: CompanyBankAccountEntity) {
+        if (account.isDefault) {
+            dao.clearDefaultBankAccounts(account.companyId)
+        }
+        dao.upsertCompanyBankAccount(account)
+        logAndQueue(account.companyId, "Invoice Studio", account.bankName, "Saved bank account", "company_bank_account", account.id, "CREATE")
+    }
+
+    suspend fun setDefaultBankAccount(companyId: String, accountId: String) {
+        dao.clearDefaultBankAccounts(companyId)
+        dao.markDefaultBankAccount(accountId, companyId)
+    }
+
+    suspend fun deleteBankAccount(account: CompanyBankAccountEntity) {
+        dao.deleteCompanyBankAccount(account.id)
+        logAndQueue(account.companyId, "Invoice Studio", account.bankName, "Removed bank account", "company_bank_account", account.id, "DELETE")
+    }
+
+    suspend fun saveCreditDebitNote(note: CreditDebitNoteEntity) {
+        dao.upsertCreditDebitNote(note)
+        logAndQueue(
+            companyId = note.companyId,
+            module = "Invoice Studio",
+            entityTitle = note.noteNumber,
+            actionSummary = "Issued ${note.noteType} (${formatInrFromPaise(note.totalPaise)})",
+            entityType = "credit_debit_note",
+            entityId = note.id,
+            operation = "CREATE"
+        )
+    }
+
+    suspend fun saveRecurringInvoice(schedule: RecurringInvoiceEntity, isUpdate: Boolean = false) {
+        dao.upsertRecurringInvoice(schedule)
+        logAndQueue(
+            companyId = schedule.companyId,
+            module = "Invoice Studio",
+            entityTitle = schedule.title,
+            actionSummary = "${if (isUpdate) "Updated" else "Created"} ${schedule.frequency} recurring schedule",
+            entityType = "recurring_invoice",
+            entityId = schedule.id,
+            operation = if (isUpdate) "UPDATE" else "CREATE"
+        )
+    }
+
+    suspend fun deleteRecurringInvoice(schedule: RecurringInvoiceEntity) {
+        dao.deleteRecurringInvoice(schedule.id)
+        logAndQueue(schedule.companyId, "Invoice Studio", schedule.title, "Deleted recurring schedule", "recurring_invoice", schedule.id, "DELETE")
+    }
+
+    suspend fun archiveCompany(company: CompanyEntity) {
+        dao.archiveCompany(company.id)
+        logAndQueue(company.id, "Settings", company.name, "Archived company profile", "company", company.id, "DELETE")
+    }
+
+    suspend fun deleteLead(lead: LeadEntity) {
+        dao.deleteLead(lead.id)
+        logAndQueue(lead.companyId, "CRM", lead.name, "Deleted lead", "lead", lead.id, "DELETE")
+    }
+
+    suspend fun deleteFollowUp(followUp: FollowUpEntity) {
+        dao.deleteFollowUp(followUp.id)
+        logAndQueue(followUp.companyId, "CRM", followUp.title, "Deleted follow-up", "followup", followUp.id, "DELETE")
+    }
+
+    suspend fun deleteService(service: ServiceCatalogEntity) {
+        dao.deleteService(service.id)
+        logAndQueue(service.companyId, "CRM", service.name, "Deleted service item", "service", service.id, "DELETE")
+    }
+
+    suspend fun deleteQuotation(quotation: QuotationEntity) {
+        dao.deleteQuotation(quotation.id)
+        logAndQueue(quotation.companyId, "CRM", quotation.quoteNumber, "Deleted quotation", "quotation", quotation.id, "DELETE")
+    }
+
+    suspend fun deleteClientContact(contact: ClientContactEntity) {
+        dao.deleteClientContact(contact.id)
+        logAndQueue(contact.companyId, "CRM", contact.name, "Deleted client contact", "client_contact", contact.id, "DELETE")
+    }
+
+    suspend fun deleteContract(contract: ContractEntity) {
+        dao.deleteContract(contract.id)
+        logAndQueue(contract.companyId, "CRM", contract.contractNumber, "Deleted contract", "contract", contract.id, "DELETE")
+    }
+
+    suspend fun deleteCommunicationLog(log: CommunicationLogEntity) {
+        dao.deleteCommunicationLog(log.id)
+        logAndQueue(log.companyId, "CRM", log.summary, "Deleted communication log", "communication_log", log.id, "DELETE")
+    }
+
+    suspend fun deleteProject(project: ProjectEntity) {
+        dao.deleteProject(project.id)
+        logAndQueue(project.companyId, "Projects", project.name, "Deleted project", "project", project.id, "DELETE")
+    }
+
+    suspend fun deleteTask(task: TaskEntity) {
+        dao.deleteTask(task.id)
+        logAndQueue(task.companyId, "Projects", task.title, "Deleted task", "task", task.id, "DELETE")
+    }
+
+    suspend fun deleteBug(bug: BugEntity) {
+        dao.deleteBug(bug.id)
+        logAndQueue(bug.companyId, "Projects", bug.title, "Deleted bug", "bug", bug.id, "DELETE")
+    }
+
+    suspend fun deleteMilestone(milestone: MilestoneEntity) {
+        dao.deleteMilestone(milestone.id)
+        logAndQueue(milestone.companyId, "Projects", milestone.title, "Deleted milestone", "milestone", milestone.id, "DELETE")
+    }
+
+    suspend fun deleteChangeRequest(cr: ChangeRequestEntity) {
+        dao.deleteChangeRequest(cr.id)
+        logAndQueue(cr.companyId, "Projects", cr.crNumber, "Deleted change request", "change_request", cr.id, "DELETE")
+    }
+
+    suspend fun deleteTimesheet(entry: TimesheetEntity) {
+        dao.deleteTimesheet(entry.id)
+        logAndQueue(entry.companyId, "Projects", entry.workCategory, "Deleted timesheet entry", "timesheet", entry.id, "DELETE")
+    }
+
+    suspend fun deleteSprint(sprint: SprintEntity) {
+        dao.deleteSprint(sprint.id)
+        logAndQueue(sprint.companyId, "Projects", sprint.name, "Deleted sprint", "sprint", sprint.id, "DELETE")
+    }
+
+    suspend fun deleteTestCase(testCase: TestCaseEntity) {
+        dao.deleteTestCase(testCase.id)
+        logAndQueue(testCase.companyId, "Projects", testCase.title, "Deleted QA test case", "test_case", testCase.id, "DELETE")
+    }
+
+    suspend fun deleteInvoice(invoice: InvoiceEntity) {
+        dao.deleteLineItemsForInvoice(invoice.id)
+        dao.deleteAdditionalChargesForInvoice(invoice.id)
+        dao.deleteInvoiceStudioMeta(invoice.id)
+        dao.deleteInvoice(invoice.id)
+        logAndQueue(invoice.companyId, "Finance", invoice.invoiceNumber, "Deleted invoice", "invoice", invoice.id, "DELETE")
+    }
+
+    suspend fun deletePayment(payment: PaymentEntity) {
+        dao.deletePayment(payment.id)
+        val linked = dao.getInvoiceById(payment.invoiceId)
+        if (linked != null) {
+            val newPaid = (linked.paidPaise - payment.amountPaise).coerceAtLeast(0L)
+            val newStatus = when {
+                linked.status.equals("Cancelled", ignoreCase = true) -> "Cancelled"
+                newPaid >= linked.totalPaise && linked.totalPaise > 0L -> "Paid"
+                newPaid > 0L -> "Partial"
+                else -> "Issued"
+            }
+            dao.upsertInvoice(linked.copy(paidPaise = newPaid, status = newStatus))
+        }
+        logAndQueue(payment.companyId, "Finance", formatInrFromPaise(payment.amountPaise), "Deleted payment entry", "payment", payment.id, "DELETE")
+    }
+
+    suspend fun deleteExpense(expense: ExpenseEntity) {
+        dao.deleteExpense(expense.id)
+        logAndQueue(expense.companyId, "Finance", expense.vendor, "Deleted expense", "expense", expense.id, "DELETE")
+    }
+
+    suspend fun deleteVendor(vendor: VendorEntity) {
+        dao.deleteVendor(vendor.id)
+        logAndQueue(vendor.companyId, "Finance", vendor.name, "Deleted vendor", "vendor", vendor.id, "DELETE")
+    }
+
+    suspend fun deleteRenewal(renewal: RenewalEntity) {
+        dao.deleteRenewal(renewal.id)
+        logAndQueue(renewal.companyId, "Finance", renewal.itemName, "Deleted renewal", "renewal", renewal.id, "DELETE")
+    }
+
+    suspend fun deleteCreditDebitNote(note: CreditDebitNoteEntity) {
+        dao.deleteCreditDebitNote(note.id)
+        logAndQueue(note.companyId, "Invoice Studio", note.noteNumber, "Deleted ${note.noteType}", "credit_debit_note", note.id, "DELETE")
+    }
+
+    suspend fun deleteServerBackup(backup: ServerBackupEntity) {
+        dao.deleteServerBackup(backup.id)
+        logAndQueue(backup.companyId, "Infrastructure", backup.backupType, "Deleted server backup record", "server_backup", backup.id, "DELETE")
+    }
+
+    suspend fun deleteIncident(incident: IncidentEntity) {
+        dao.deleteIncident(incident.id)
+        logAndQueue(incident.companyId, "Infrastructure", incident.title, "Deleted incident", "incident", incident.id, "DELETE")
+    }
+
+    suspend fun deleteMaintenanceWindow(window: MaintenanceWindowEntity) {
+        dao.deleteMaintenanceWindow(window.id)
+        logAndQueue(window.companyId, "Infrastructure", window.title, "Deleted maintenance window", "maintenance_window", window.id, "DELETE")
+    }
+
+    suspend fun deleteDeployment(deployment: DeploymentEntity) {
+        dao.deleteDeployment(deployment.id)
+        logAndQueue(deployment.companyId, "Infrastructure", deployment.versionTag, "Deleted deployment log", "deployment", deployment.id, "DELETE")
+    }
+
+    suspend fun deleteKnowledgeArticle(article: KnowledgeArticleEntity) {
+        dao.deleteKnowledgeArticle(article.id)
+        logAndQueue(article.companyId, "Knowledge Base", article.title, "Deleted knowledge article", "knowledge_article", article.id, "DELETE")
+    }
+
+    suspend fun deleteCampaign(campaign: MarketingCampaignEntity) {
+        dao.deleteCampaign(campaign.id)
+        logAndQueue(campaign.companyId, "Marketing", campaign.name, "Deleted marketing campaign", "campaign", campaign.id, "DELETE")
+    }
+
+    suspend fun deleteContentPost(post: ContentPostEntity) {
+        dao.deleteContentPost(post.id)
+        logAndQueue(post.companyId, "Marketing", post.title, "Deleted content post", "content_post", post.id, "DELETE")
+    }
+
+    suspend fun deletePortfolioItem(item: PortfolioCaseStudyEntity) {
+        dao.deletePortfolioItem(item.id)
+        logAndQueue(item.companyId, "Marketing", item.projectName, "Deleted portfolio case study", "portfolio_case_study", item.id, "DELETE")
+    }
+
+    suspend fun deleteAutomation(workflow: AutomationWorkflowEntity) {
+        dao.deleteAutomation(workflow.id)
+        logAndQueue(workflow.companyId, "Automation", workflow.name, "Deleted automation rule", "automation", workflow.id, "DELETE")
+    }
+
+    suspend fun deleteSupportTicket(ticket: SupportTicketEntity) {
+        dao.deleteSupportTicket(ticket.id)
+        logAndQueue(ticket.companyId, "Support Desk", ticket.ticketNumber, "Deleted support ticket", "support_ticket", ticket.id, "DELETE")
     }
 
     private suspend fun logAndQueue(

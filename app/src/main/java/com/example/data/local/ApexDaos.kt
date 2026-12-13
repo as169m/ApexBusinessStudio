@@ -304,4 +304,163 @@ interface ApexDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPortfolioItem(item: PortfolioCaseStudyEntity)
+
+    // Invoice Studio: Line Items, Charges, Metadata, Bank Accounts, Credit/Debit Notes, Recurring
+    @Query("SELECT * FROM invoice_line_items WHERE companyId = :companyId ORDER BY sortOrder ASC")
+    fun observeInvoiceLineItems(companyId: String): Flow<List<InvoiceLineItemEntity>>
+
+    @Query("SELECT * FROM invoice_line_items WHERE invoiceId = :invoiceId ORDER BY sortOrder ASC")
+    suspend fun getLineItemsForInvoice(invoiceId: String): List<InvoiceLineItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertInvoiceLineItems(items: List<InvoiceLineItemEntity>)
+
+    @Query("DELETE FROM invoice_line_items WHERE invoiceId = :invoiceId")
+    suspend fun deleteLineItemsForInvoice(invoiceId: String)
+
+    @Query("SELECT * FROM invoice_additional_charges WHERE companyId = :companyId")
+    fun observeInvoiceAdditionalCharges(companyId: String): Flow<List<InvoiceAdditionalChargeEntity>>
+
+    @Query("SELECT * FROM invoice_additional_charges WHERE invoiceId = :invoiceId")
+    suspend fun getAdditionalChargesForInvoice(invoiceId: String): List<InvoiceAdditionalChargeEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertInvoiceAdditionalCharges(charges: List<InvoiceAdditionalChargeEntity>)
+
+    @Query("DELETE FROM invoice_additional_charges WHERE invoiceId = :invoiceId")
+    suspend fun deleteAdditionalChargesForInvoice(invoiceId: String)
+
+    @Query("SELECT * FROM invoice_studio_meta WHERE companyId = :companyId")
+    fun observeInvoiceStudioMeta(companyId: String): Flow<List<InvoiceStudioMetaEntity>>
+
+    @Query("SELECT * FROM invoice_studio_meta WHERE invoiceId = :invoiceId LIMIT 1")
+    suspend fun getInvoiceStudioMeta(invoiceId: String): InvoiceStudioMetaEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertInvoiceStudioMeta(meta: InvoiceStudioMetaEntity)
+
+    @Query("DELETE FROM invoice_studio_meta WHERE invoiceId = :invoiceId")
+    suspend fun deleteInvoiceStudioMeta(invoiceId: String)
+
+    @Query("DELETE FROM invoices WHERE id = :invoiceId AND status = 'Draft'")
+    suspend fun deleteDraftInvoice(invoiceId: String): Int
+
+    @Query("SELECT * FROM company_bank_accounts WHERE companyId = :companyId ORDER BY isDefault DESC, createdAt DESC")
+    fun observeCompanyBankAccounts(companyId: String): Flow<List<CompanyBankAccountEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCompanyBankAccount(account: CompanyBankAccountEntity)
+
+    @Query("UPDATE company_bank_accounts SET isDefault = 0 WHERE companyId = :companyId")
+    suspend fun clearDefaultBankAccounts(companyId: String)
+
+    @Query("UPDATE company_bank_accounts SET isDefault = 1 WHERE id = :id AND companyId = :companyId")
+    suspend fun markDefaultBankAccount(id: String, companyId: String)
+
+    @Query("DELETE FROM company_bank_accounts WHERE id = :id")
+    suspend fun deleteCompanyBankAccount(id: String)
+
+    @Query("SELECT * FROM credit_debit_notes WHERE companyId = :companyId ORDER BY createdAt DESC")
+    fun observeCreditDebitNotes(companyId: String): Flow<List<CreditDebitNoteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCreditDebitNote(note: CreditDebitNoteEntity)
+
+    @Query("SELECT * FROM recurring_invoices WHERE companyId = :companyId ORDER BY createdAt DESC")
+    fun observeRecurringInvoices(companyId: String): Flow<List<RecurringInvoiceEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertRecurringInvoice(schedule: RecurringInvoiceEntity)
+
+    @Query("DELETE FROM recurring_invoices WHERE id = :id")
+    suspend fun deleteRecurringInvoice(id: String)
+
+    // Universal Delete Queries across all modules
+    @Query("UPDATE companies SET isArchived = 1 WHERE id = :id")
+    suspend fun archiveCompany(id: String)
+
+    @Query("DELETE FROM followups WHERE id = :id")
+    suspend fun deleteFollowUp(id: String)
+
+    @Query("DELETE FROM service_catalog WHERE id = :id")
+    suspend fun deleteService(id: String)
+
+    @Query("DELETE FROM quotations WHERE id = :id")
+    suspend fun deleteQuotation(id: String)
+
+    @Query("DELETE FROM bugs WHERE id = :id")
+    suspend fun deleteBug(id: String)
+
+    @Query("DELETE FROM milestones WHERE id = :id")
+    suspend fun deleteMilestone(id: String)
+
+    @Query("DELETE FROM invoices WHERE id = :id")
+    suspend fun deleteInvoice(id: String)
+
+    @Query("DELETE FROM payments WHERE id = :id")
+    suspend fun deletePayment(id: String)
+
+    @Query("DELETE FROM expenses WHERE id = :id")
+    suspend fun deleteExpense(id: String)
+
+    @Query("DELETE FROM renewals WHERE id = :id")
+    suspend fun deleteRenewal(id: String)
+
+    @Query("DELETE FROM incidents WHERE id = :id")
+    suspend fun deleteIncident(id: String)
+
+    @Query("DELETE FROM knowledge_articles WHERE id = :id")
+    suspend fun deleteKnowledgeArticle(id: String)
+
+    @Query("DELETE FROM marketing_campaigns WHERE id = :id")
+    suspend fun deleteCampaign(id: String)
+
+    @Query("DELETE FROM content_posts WHERE id = :id")
+    suspend fun deleteContentPost(id: String)
+
+    @Query("DELETE FROM support_tickets WHERE id = :id")
+    suspend fun deleteSupportTicket(id: String)
+
+    @Query("DELETE FROM client_contacts WHERE id = :id")
+    suspend fun deleteClientContact(id: String)
+
+    @Query("DELETE FROM contracts WHERE id = :id")
+    suspend fun deleteContract(id: String)
+
+    @Query("DELETE FROM change_requests WHERE id = :id")
+    suspend fun deleteChangeRequest(id: String)
+
+    @Query("DELETE FROM timesheets WHERE id = :id")
+    suspend fun deleteTimesheet(id: String)
+
+    @Query("DELETE FROM vendors WHERE id = :id")
+    suspend fun deleteVendor(id: String)
+
+    @Query("DELETE FROM deployments WHERE id = :id")
+    suspend fun deleteDeployment(id: String)
+
+    @Query("DELETE FROM automation_workflows WHERE id = :id")
+    suspend fun deleteAutomation(id: String)
+
+    @Query("DELETE FROM communication_logs WHERE id = :id")
+    suspend fun deleteCommunicationLog(id: String)
+
+    @Query("DELETE FROM sprints WHERE id = :id")
+    suspend fun deleteSprint(id: String)
+
+    @Query("DELETE FROM test_cases WHERE id = :id")
+    suspend fun deleteTestCase(id: String)
+
+    @Query("DELETE FROM server_backups WHERE id = :id")
+    suspend fun deleteServerBackup(id: String)
+
+    @Query("DELETE FROM maintenance_windows WHERE id = :id")
+    suspend fun deleteMaintenanceWindow(id: String)
+
+    @Query("DELETE FROM portfolio_case_studies WHERE id = :id")
+    suspend fun deletePortfolioItem(id: String)
+
+    @Query("DELETE FROM credit_debit_notes WHERE id = :id")
+    suspend fun deleteCreditDebitNote(id: String)
 }
+

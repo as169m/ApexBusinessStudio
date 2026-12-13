@@ -9,9 +9,15 @@ import com.example.core.ApexPermission
 import com.example.core.ApexRbac
 import com.example.core.BackupParseResult
 import com.example.core.BusinessCalculations
+import com.example.core.DiscountMode
+import com.example.core.InvoiceGstMode
+import com.example.core.InvoicePricingMode
+import com.example.core.InvoiceStudioEngine
 import com.example.core.ReceivablesAging
 import com.example.core.RenewalState
 import com.example.core.SlaState
+import com.example.core.StudioChargeInput
+import com.example.core.StudioLineItemInput
 import com.example.data.ai.ApexAiService
 import com.example.data.local.*
 import com.example.data.network.LiveNetworkTools
@@ -113,6 +119,12 @@ data class ApexStudioUiState(
     val changeRequests: List<ChangeRequestEntity> = emptyList(),
     val timesheets: List<TimesheetEntity> = emptyList(),
     val invoices: List<InvoiceEntity> = emptyList(),
+    val invoiceLineItems: List<InvoiceLineItemEntity> = emptyList(),
+    val invoiceAdditionalCharges: List<InvoiceAdditionalChargeEntity> = emptyList(),
+    val invoiceStudioMeta: List<InvoiceStudioMetaEntity> = emptyList(),
+    val bankAccounts: List<CompanyBankAccountEntity> = emptyList(),
+    val creditDebitNotes: List<CreditDebitNoteEntity> = emptyList(),
+    val recurringInvoices: List<RecurringInvoiceEntity> = emptyList(),
     val payments: List<PaymentEntity> = emptyList(),
     val expenses: List<ExpenseEntity> = emptyList(),
     val renewals: List<RenewalEntity> = emptyList(),
@@ -236,6 +248,28 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    private val invoiceStudioBundleFlow = activeCompanyIdFlow.flatMapLatest { cid ->
+        if (cid.isEmpty()) flowOf(InvoiceStudioBundle())
+        else combine(
+            repo.observeInvoiceLineItems(cid),
+            repo.observeInvoiceAdditionalCharges(cid),
+            repo.observeInvoiceStudioMeta(cid),
+            repo.observeCompanyBankAccounts(cid),
+            repo.observeCreditDebitNotes(cid),
+            repo.observeRecurringInvoices(cid)
+        ) { arr ->
+            @Suppress("UNCHECKED_CAST")
+            InvoiceStudioBundle(
+                lineItems = arr[0] as List<InvoiceLineItemEntity>,
+                charges = arr[1] as List<InvoiceAdditionalChargeEntity>,
+                meta = arr[2] as List<InvoiceStudioMetaEntity>,
+                bankAccounts = arr[3] as List<CompanyBankAccountEntity>,
+                creditDebitNotes = arr[4] as List<CreditDebitNoteEntity>,
+                recurringInvoices = arr[5] as List<RecurringInvoiceEntity>
+            )
+        }
+    }
+
     private val financeBundleFlow = activeCompanyIdFlow.flatMapLatest { cid ->
         if (cid.isEmpty()) flowOf(FinanceBundle())
         else combine(
@@ -243,8 +277,19 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
             repo.observePayments(cid),
             repo.observeExpenses(cid),
             repo.observeRenewals(cid),
-            repo.observeVendors(cid)
-        ) { i, p, e, r, v -> FinanceBundle(i, p, e, r, v) }
+            repo.observeVendors(cid),
+            invoiceStudioBundleFlow
+        ) { arr ->
+            @Suppress("UNCHECKED_CAST")
+            FinanceBundle(
+                invoices = arr[0] as List<InvoiceEntity>,
+                payments = arr[1] as List<PaymentEntity>,
+                expenses = arr[2] as List<ExpenseEntity>,
+                renewals = arr[3] as List<RenewalEntity>,
+                vendors = arr[4] as List<VendorEntity>,
+                studio = arr[5] as InvoiceStudioBundle
+            )
+        }
     }
 
     private val opsBundleFlow = activeCompanyIdFlow.flatMapLatest { cid ->
@@ -340,14 +385,24 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
         val totalPipeline = openLeads.sumOf { it.estimatedBudgetPaise }
         val weightedPipeline = openLeads.sumOf { (it.estimatedBudgetPaise * it.probabilityPercent) / 100L }
 
-        val nonCancelledInvoices = fin.invoices.filter { it.status != "Cancelled" }
+        val nonCancelledInvoices = fin.invoices.filter { it.status !in listOf("Cancelled", "Draft") }
         val totalInvoiced = nonCancelledInvoices.sumOf { it.totalPaise }
         val cashReceived = fin.payments.sumOf { it.amountPaise }
-        val outstanding = nonCancelledInvoices.sumOf { (it.totalPaise - it.paidPaise).coerceAtLeast(0L) }
+        val appliedCreditsByInvoice = fin.studio.creditDebitNotes
+            .filter { it.noteType.equals("Credit Note", true) && it.status != "Void" }
+            .groupBy { it.invoiceId }
+            .mapValues { (_, list) -> list.sumOf { it.totalPaise } }
+        val outstanding = nonCancelledInvoices.sumOf { inv ->
+            val credits = appliedCreditsByInvoice[inv.id] ?: 0L
+            (inv.totalPaise - inv.paidPaise - credits).coerceAtLeast(0L)
+        }
         val totalExpenses = fin.expenses.sumOf { it.amountPaise + it.taxPaise }
         val vendorPayables = fin.vendors.sumOf { (it.totalBilledPaise - it.totalPaidPaise).coerceAtLeast(0L) }
         val aging = BusinessCalculations.calculateReceivablesAging(
-            nonCancelledInvoices.map { ((it.totalPaise - it.paidPaise).coerceAtLeast(0L)) to it.dueDate }
+            nonCancelledInvoices.map { inv ->
+                val credits = appliedCreditsByInvoice[inv.id] ?: 0L
+                ((inv.totalPaise - inv.paidPaise - credits).coerceAtLeast(0L)) to inv.dueDate
+            }
         )
 
         val taskHours = proj.tasks.sumOf { it.actualHours }
@@ -411,6 +466,12 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
             changeRequests = proj.changeRequests,
             timesheets = proj.timesheets,
             invoices = fin.invoices,
+            invoiceLineItems = fin.studio.lineItems,
+            invoiceAdditionalCharges = fin.studio.charges,
+            invoiceStudioMeta = fin.studio.meta,
+            bankAccounts = fin.studio.bankAccounts,
+            creditDebitNotes = fin.studio.creditDebitNotes,
+            recurringInvoices = fin.studio.recurringInvoices,
             payments = fin.payments,
             expenses = fin.expenses,
             renewals = fin.renewals,
@@ -1909,6 +1970,715 @@ class ApexStudioViewModel(application: Application) : AndroidViewModel(applicati
         _aiMessages.value = emptyList()
         _aiState.value = AiUiState.Idle
     }
+
+    // ========================================================================
+    // INVOICE STUDIO VIEWMODEL ACTIONS
+    // ========================================================================
+
+    fun setDefaultInvoiceTemplate(templateId: String, accentHex: String) {
+        viewModelScope.launch {
+            prefs.setDefaultInvoiceTemplate(templateId, accentHex)
+            showToast("Default Invoice Studio template updated")
+        }
+    }
+
+    fun saveStudioInvoice(
+        existingInvoiceId: String? = null,
+        clientId: String,
+        projectId: String? = null,
+        invoiceType: String,
+        issueDate: String,
+        dueDate: String,
+        lineItems: List<StudioLineItemInput>,
+        additionalCharges: List<StudioChargeInput>,
+        pricingMode: InvoicePricingMode,
+        gstMode: InvoiceGstMode,
+        invoiceDiscountMode: DiscountMode,
+        invoiceDiscountValue: Double,
+        autoRoundOff: Boolean,
+        manualRoundOffPaise: Long = 0L,
+        placeOfSupply: String,
+        poNumber: String,
+        referenceNumber: String,
+        deliveryNote: String,
+        salesperson: String,
+        reverseCharge: Boolean,
+        notes: String,
+        termsAndConditions: String,
+        bankAccountId: String?,
+        templateId: String,
+        accentColorHex: String,
+        pageSize: String,
+        watermark: String,
+        saveAsDraft: Boolean
+    ) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val company = uiState.value.activeCompany ?: return
+        if (clientId.isBlank() || lineItems.isEmpty()) {
+            showToast("Select a client and add at least one line item")
+            return
+        }
+        viewModelScope.launch {
+            val existing = existingInvoiceId?.let { id -> uiState.value.invoices.firstOrNull { it.id == id } }
+            val existingMeta = existingInvoiceId?.let { id -> uiState.value.invoiceStudioMeta.firstOrNull { it.invoiceId == id } }
+            val calc = InvoiceStudioEngine.calculate(
+                lineItems = lineItems,
+                additionalCharges = additionalCharges,
+                pricingMode = pricingMode,
+                gstMode = gstMode,
+                invoiceDiscountMode = invoiceDiscountMode,
+                invoiceDiscountValue = invoiceDiscountValue,
+                autoRoundOff = autoRoundOff,
+                manualRoundOffPaise = manualRoundOffPaise,
+                paidPaise = existing?.paidPaise ?: 0L,
+                currency = company.currency
+            )
+            val seq = uiState.value.invoices.size + 1
+            val invoiceNumber = existing?.invoiceNumber ?: if (saveAsDraft) {
+                "DRAFT-${seq.toString().padStart(4, '0')}"
+            } else {
+                "${company.invoicePrefix}${seq.toString().padStart(4, '0')}"
+            }
+            val invoiceId = existing?.id ?: newUuid()
+            val primaryGstRate = lineItems.maxOfOrNull { it.gstRatePercent } ?: 18
+            val primaryHsn = lineItems.firstOrNull()?.hsnSac?.ifBlank { "998314" } ?: "998314"
+            val invoiceStatus = when {
+                existing != null && existing.paidPaise >= calc.grandTotalPaise && calc.grandTotalPaise > 0L -> "Paid"
+                existing != null && existing.paidPaise > 0L -> "Partial"
+                saveAsDraft -> "Draft"
+                else -> "Issued"
+            }
+
+            val invoiceEntity = InvoiceEntity(
+                id = invoiceId,
+                companyId = company.id,
+                clientId = clientId,
+                projectId = projectId,
+                invoiceNumber = invoiceNumber,
+                invoiceType = invoiceType,
+                subtotalPaise = calc.totalTaxablePaise,
+                gstType = gstMode.label,
+                gstRatePercent = if (gstMode == InvoiceGstMode.EXEMPT) 0 else primaryGstRate,
+                cgstPaise = calc.totalCgstPaise,
+                sgstPaise = calc.totalSgstPaise,
+                igstPaise = calc.totalIgstPaise,
+                totalPaise = calc.grandTotalPaise,
+                paidPaise = existing?.paidPaise ?: 0L,
+                status = invoiceStatus,
+                issueDate = issueDate.ifBlank { todayDdMmYyyy() },
+                dueDate = dueDate.ifBlank { todayDdMmYyyy() },
+                sacCode = primaryHsn,
+                notes = notes.trim(),
+                createdAt = existing?.createdAt ?: System.currentTimeMillis()
+            )
+            val itemEntities = calc.items.mapIndexed { idx, row ->
+                InvoiceLineItemEntity(
+                    id = row.input.id.ifBlank { newUuid() },
+                    companyId = company.id,
+                    invoiceId = invoiceId,
+                    sortOrder = idx,
+                    itemName = row.input.name.trim(),
+                    description = row.input.description.trim(),
+                    hsnSac = row.input.hsnSac.trim().ifBlank { "998314" },
+                    quantity = row.input.quantity,
+                    unit = row.input.unit,
+                    unitPricePaise = row.input.unitPricePaise,
+                    discountMode = row.input.discountMode.name,
+                    discountValue = row.input.discountValue,
+                    gstRatePercent = row.input.gstRatePercent,
+                    cessPercent = row.input.cessPercent,
+                    taxablePaise = row.taxablePaise,
+                    cgstPaise = row.cgstPaise,
+                    sgstPaise = row.sgstPaise,
+                    igstPaise = row.igstPaise,
+                    cessPaise = row.cessPaise,
+                    lineTotalPaise = row.lineTotalPaise
+                )
+            }
+            val chargeEntities = calc.charges.map { ch ->
+                InvoiceAdditionalChargeEntity(
+                    id = ch.input.id.ifBlank { newUuid() },
+                    companyId = company.id,
+                    invoiceId = invoiceId,
+                    label = ch.input.label.trim(),
+                    amountPaise = ch.taxablePaise,
+                    gstRatePercent = ch.input.gstRatePercent,
+                    taxPaise = ch.totalTaxPaise,
+                    totalPaise = ch.totalPaise
+                )
+            }
+            val metaEntity = InvoiceStudioMetaEntity(
+                invoiceId = invoiceId,
+                companyId = company.id,
+                templateId = templateId,
+                accentColorHex = accentColorHex,
+                pageSize = pageSize,
+                pricingMode = pricingMode.name,
+                placeOfSupply = placeOfSupply,
+                poNumber = poNumber.trim(),
+                referenceNumber = referenceNumber.trim(),
+                deliveryNote = deliveryNote.trim(),
+                salesperson = salesperson.trim(),
+                reverseCharge = reverseCharge,
+                invoiceDiscountMode = invoiceDiscountMode.name,
+                invoiceDiscountValue = invoiceDiscountValue,
+                autoRoundOff = autoRoundOff,
+                roundOffPaise = calc.roundOffPaise,
+                termsAndConditions = termsAndConditions.trim(),
+                bankAccountId = bankAccountId,
+                watermark = if (saveAsDraft && watermark == "NONE") "DRAFT" else watermark,
+                revisionCount = (existingMeta?.revisionCount ?: 0) + 1
+            )
+
+            repo.saveStudioInvoice(invoiceEntity, itemEntities, chargeEntities, metaEntity, isUpdate = existing != null)
+            showToast(if (saveAsDraft) "Saved draft $invoiceNumber" else "Issued $invoiceNumber (${formatInrFromPaise(calc.grandTotalPaise, company.currency)})")
+        }
+    }
+
+    fun issueDraftInvoice(invoice: InvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val company = uiState.value.activeCompany ?: return
+        viewModelScope.launch {
+            val issuedCount = uiState.value.invoices.count { !it.invoiceNumber.startsWith("DRAFT-") } + 1
+            val officialNo = "${company.invoicePrefix}${issuedCount.toString().padStart(4, '0')}"
+            val issued = repo.issueDraftInvoice(invoice, officialNo)
+            showToast("Finalized & issued ${issued.invoiceNumber}")
+        }
+    }
+
+    fun duplicateStudioInvoice(invoice: InvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            val seq = uiState.value.invoices.size + 1
+            val copy = repo.duplicateStudioInvoice(invoice, "DRAFT-${seq.toString().padStart(4, '0')}")
+            showToast("Duplicated as ${copy.invoiceNumber}")
+        }
+    }
+
+    fun deleteDraftInvoice(invoice: InvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            val ok = repo.deleteDraftInvoice(invoice)
+            showToast(if (ok) "Deleted draft ${invoice.invoiceNumber}" else "Only unpaid Draft invoices can be deleted")
+        }
+    }
+
+    fun addCompanyBankAccount(
+        accountHolder: String,
+        bankName: String,
+        branch: String,
+        accountNumber: String,
+        ifscCode: String,
+        swiftCode: String,
+        upiId: String,
+        isDefault: Boolean
+    ) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val cid = currentCompanyId()
+        if (cid.isEmpty() || bankName.isBlank() || accountNumber.isBlank()) return
+        viewModelScope.launch {
+            repo.saveBankAccount(
+                CompanyBankAccountEntity(
+                    companyId = cid,
+                    accountHolderName = accountHolder.trim().ifBlank { uiState.value.activeCompany?.name.orEmpty() },
+                    bankName = bankName.trim(),
+                    branch = branch.trim(),
+                    accountNumber = accountNumber.trim(),
+                    ifscCode = ifscCode.trim().uppercase(),
+                    swiftCode = swiftCode.trim().uppercase(),
+                    upiId = upiId.trim(),
+                    isDefault = isDefault || uiState.value.bankAccounts.isEmpty()
+                )
+            )
+            showToast("Bank account '${bankName.trim()}' saved")
+        }
+    }
+
+    fun setDefaultBankAccount(accountId: String) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val cid = currentCompanyId()
+        if (cid.isEmpty()) return
+        viewModelScope.launch {
+            repo.setDefaultBankAccount(cid, accountId)
+            showToast("Default bank account updated")
+        }
+    }
+
+    fun deleteCompanyBankAccount(account: CompanyBankAccountEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteBankAccount(account)
+            showToast("Bank account removed")
+        }
+    }
+
+    fun addCreditDebitNote(
+        invoice: InvoiceEntity,
+        noteType: String,
+        subtotalRupees: Double,
+        gstRatePercent: Int,
+        reason: String,
+        refundReference: String
+    ) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val cid = currentCompanyId()
+        if (cid.isEmpty() || subtotalRupees <= 0.0) return
+        viewModelScope.launch {
+            val subPaise = (subtotalRupees * 100.0).toLong().coerceAtLeast(0L)
+            val taxPaise = (subPaise * gstRatePercent.coerceIn(0, 28)) / 100L
+            val totalPaise = subPaise + taxPaise
+            val prefix = if (noteType.equals("Credit Note", true)) "CN-" else "DN-"
+            val num = "$prefix${(uiState.value.creditDebitNotes.size + 1).toString().padStart(4, '0')}"
+            repo.saveCreditDebitNote(
+                CreditDebitNoteEntity(
+                    companyId = cid,
+                    invoiceId = invoice.id,
+                    clientId = invoice.clientId,
+                    noteType = noteType,
+                    noteNumber = num,
+                    reason = reason.trim().ifBlank { "Invoice adjustment for ${invoice.invoiceNumber}" },
+                    subtotalPaise = subPaise,
+                    gstRatePercent = gstRatePercent,
+                    taxPaise = taxPaise,
+                    totalPaise = totalPaise,
+                    refundReference = refundReference.trim(),
+                    status = "Applied",
+                    issueDate = todayDdMmYyyy()
+                )
+            )
+            showToast("$noteType $num issued against ${invoice.invoiceNumber}")
+        }
+    }
+
+    fun addRecurringInvoice(
+        clientId: String,
+        title: String,
+        frequency: String,
+        startDate: String,
+        endDate: String,
+        amountRupees: Double,
+        gstRatePercent: Int,
+        gstType: String,
+        templateId: String,
+        autoIssue: Boolean,
+        notes: String
+    ) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val cid = currentCompanyId()
+        if (cid.isEmpty() || clientId.isBlank() || title.isBlank() || amountRupees <= 0.0) return
+        viewModelScope.launch {
+            val start = startDate.ifBlank { todayDdMmYyyy() }
+            repo.saveRecurringInvoice(
+                RecurringInvoiceEntity(
+                    companyId = cid,
+                    clientId = clientId,
+                    title = title.trim(),
+                    frequency = frequency,
+                    startDate = start,
+                    endDate = endDate.trim(),
+                    nextRunDate = start,
+                    amountPaise = (amountRupees * 100.0).toLong().coerceAtLeast(0L),
+                    gstRatePercent = gstRatePercent.coerceIn(0, 28),
+                    gstType = gstType,
+                    templateId = templateId,
+                    autoIssue = autoIssue,
+                    status = "Active",
+                    notes = notes.trim()
+                )
+            )
+            showToast("Recurring schedule '${title.trim()}' created")
+        }
+    }
+
+    fun toggleRecurringInvoiceStatus(schedule: RecurringInvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val nextStatus = if (schedule.status == "Active") "Paused" else "Active"
+        viewModelScope.launch {
+            repo.saveRecurringInvoice(schedule.copy(status = nextStatus), isUpdate = true)
+            showToast("${schedule.title} marked $nextStatus")
+        }
+    }
+
+    fun generateInvoiceFromRecurring(schedule: RecurringInvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        val company = uiState.value.activeCompany ?: return
+        viewModelScope.launch {
+            val gstMode = when (schedule.gstType.uppercase()) {
+                "IGST" -> InvoiceGstMode.IGST
+                "EXEMPT" -> InvoiceGstMode.EXEMPT
+                else -> InvoiceGstMode.CGST_SGST
+            }
+            val item = StudioLineItemInput(
+                name = schedule.title,
+                description = "Recurring (${schedule.frequency}) • Cycle ${schedule.generatedCount + 1} • ${schedule.notes}".trim(),
+                hsnSac = "998314",
+                quantity = 1.0,
+                unit = "Month",
+                unitPricePaise = schedule.amountPaise,
+                gstRatePercent = schedule.gstRatePercent
+            )
+            val calc = InvoiceStudioEngine.calculate(
+                lineItems = listOf(item),
+                gstMode = gstMode,
+                currency = company.currency
+            )
+            val seq = uiState.value.invoices.size + 1
+            val invNo = if (schedule.autoIssue) {
+                "${company.invoicePrefix}${seq.toString().padStart(4, '0')}"
+            } else {
+                "DRAFT-${seq.toString().padStart(4, '0')}"
+            }
+            val invId = newUuid()
+            val inv = InvoiceEntity(
+                id = invId,
+                companyId = company.id,
+                clientId = schedule.clientId,
+                invoiceNumber = invNo,
+                invoiceType = if (gstMode == InvoiceGstMode.EXEMPT) "Non-GST Invoice" else "GST Tax Invoice",
+                subtotalPaise = calc.totalTaxablePaise,
+                gstType = gstMode.label,
+                gstRatePercent = schedule.gstRatePercent,
+                cgstPaise = calc.totalCgstPaise,
+                sgstPaise = calc.totalSgstPaise,
+                igstPaise = calc.totalIgstPaise,
+                totalPaise = calc.grandTotalPaise,
+                status = if (schedule.autoIssue) "Issued" else "Draft",
+                issueDate = todayDdMmYyyy(),
+                dueDate = InvoiceStudioEngine.advanceRecurringDate(todayDdMmYyyy(), "Weekly"),
+                notes = schedule.notes
+            )
+            val lineEntity = InvoiceLineItemEntity(
+                companyId = company.id,
+                invoiceId = invId,
+                itemName = item.name,
+                description = item.description,
+                hsnSac = item.hsnSac,
+                quantity = 1.0,
+                unit = item.unit,
+                unitPricePaise = item.unitPricePaise,
+                gstRatePercent = item.gstRatePercent,
+                taxablePaise = calc.totalTaxablePaise,
+                cgstPaise = calc.totalCgstPaise,
+                sgstPaise = calc.totalSgstPaise,
+                igstPaise = calc.totalIgstPaise,
+                lineTotalPaise = calc.grandTotalPaise
+            )
+            val meta = InvoiceStudioMetaEntity(
+                invoiceId = invId,
+                companyId = company.id,
+                templateId = schedule.templateId,
+                accentColorHex = uiState.value.settings.defaultInvoiceAccentHex,
+                watermark = if (schedule.autoIssue) "NONE" else "DRAFT"
+            )
+            repo.saveStudioInvoice(inv, listOf(lineEntity), emptyList(), meta)
+            val nextDate = InvoiceStudioEngine.advanceRecurringDate(schedule.nextRunDate, schedule.frequency)
+            repo.saveRecurringInvoice(
+                schedule.copy(
+                    nextRunDate = nextDate,
+                    generatedCount = schedule.generatedCount + 1
+                ),
+                isUpdate = true
+            )
+            showToast("Generated $invNo from recurring schedule (next: $nextDate)")
+        }
+    }
+
+    fun deleteRecurringInvoice(schedule: RecurringInvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteRecurringInvoice(schedule)
+            showToast("Recurring schedule deleted")
+        }
+    }
+
+    // Universal Delete Actions for Every Section
+    fun deleteCompany(company: CompanyEntity) {
+        if (!requirePermission(ApexPermission.SETTINGS_MANAGE)) return
+        val others = uiState.value.companies.filter { it.id != company.id }
+        if (others.isEmpty()) {
+            showToast("Cannot delete the only active business profile")
+            return
+        }
+        viewModelScope.launch {
+            if (uiState.value.activeCompany?.id == company.id) {
+                prefs.setActiveCompany(others.first().id)
+            }
+            repo.archiveCompany(company)
+            showToast("Removed company '${company.name}'")
+        }
+    }
+
+    fun deleteClient(client: ClientEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteClient(client.companyId, client.id, client.companyName)
+            showToast("Deleted client '${client.companyName}'")
+        }
+    }
+
+    fun deleteLead(lead: LeadEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteLead(lead)
+            showToast("Deleted lead '${lead.name}'")
+        }
+    }
+
+    fun deleteFollowUp(followUp: FollowUpEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteFollowUp(followUp)
+            showToast("Deleted follow-up")
+        }
+    }
+
+    fun deleteService(service: ServiceCatalogEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteService(service)
+            showToast("Deleted service '${service.name}'")
+        }
+    }
+
+    fun deleteQuotation(quotation: QuotationEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteQuotation(quotation)
+            showToast("Deleted quotation ${quotation.quoteNumber}")
+        }
+    }
+
+    fun deleteClientContact(contact: ClientContactEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteClientContact(contact)
+            showToast("Deleted contact '${contact.name}'")
+        }
+    }
+
+    fun deleteContract(contract: ContractEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteContract(contract)
+            showToast("Deleted contract ${contract.contractNumber}")
+        }
+    }
+
+    fun deleteCommunicationLog(log: CommunicationLogEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteCommunicationLog(log)
+            showToast("Deleted communication log")
+        }
+    }
+
+    fun deleteProject(project: ProjectEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteProject(project)
+            showToast("Deleted project '${project.name}'")
+        }
+    }
+
+    fun deleteTask(task: TaskEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteTask(task)
+            showToast("Deleted task '${task.title}'")
+        }
+    }
+
+    fun deleteBug(bug: BugEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteBug(bug)
+            showToast("Deleted bug '${bug.title}'")
+        }
+    }
+
+    fun deleteMilestone(milestone: MilestoneEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteMilestone(milestone)
+            showToast("Deleted milestone '${milestone.title}'")
+        }
+    }
+
+    fun deleteChangeRequest(cr: ChangeRequestEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteChangeRequest(cr)
+            showToast("Deleted ${cr.crNumber}")
+        }
+    }
+
+    fun deleteTimesheet(entry: TimesheetEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteTimesheet(entry)
+            showToast("Deleted timesheet entry")
+        }
+    }
+
+    fun deleteSprint(sprint: SprintEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteSprint(sprint)
+            showToast("Deleted sprint '${sprint.name}'")
+        }
+    }
+
+    fun deleteTestCase(testCase: TestCaseEntity) {
+        if (!requirePermission(ApexPermission.PROJECTS_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteTestCase(testCase)
+            showToast("Deleted QA test case")
+        }
+    }
+
+    fun deleteInvoice(invoice: InvoiceEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteInvoice(invoice)
+            showToast("Deleted invoice ${invoice.invoiceNumber}")
+        }
+    }
+
+    fun deletePayment(payment: PaymentEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deletePayment(payment)
+            showToast("Deleted payment & recalculated invoice balance")
+        }
+    }
+
+    fun deleteExpense(expense: ExpenseEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteExpense(expense)
+            showToast("Deleted expense '${expense.vendor}'")
+        }
+    }
+
+    fun deleteVendor(vendor: VendorEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteVendor(vendor)
+            showToast("Deleted vendor '${vendor.name}'")
+        }
+    }
+
+    fun deleteRenewal(renewal: RenewalEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteRenewal(renewal)
+            showToast("Deleted renewal '${renewal.itemName}'")
+        }
+    }
+
+    fun deleteCreditDebitNote(note: CreditDebitNoteEntity) {
+        if (!requirePermission(ApexPermission.FINANCE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteCreditDebitNote(note)
+            showToast("Deleted ${note.noteNumber}")
+        }
+    }
+
+    fun deleteServer(server: ServerEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteServer(server.companyId, server.id, server.displayName)
+            showToast("Deleted server '${server.displayName}'")
+        }
+    }
+
+    fun deleteServerBackup(backup: ServerBackupEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteServerBackup(backup)
+            showToast("Deleted backup entry")
+        }
+    }
+
+    fun deleteMonitor(monitor: MonitorEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteMonitor(monitor.companyId, monitor.id, monitor.displayName)
+            showToast("Deleted monitor '${monitor.displayName}'")
+        }
+    }
+
+    fun deleteIncident(incident: IncidentEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteIncident(incident)
+            showToast("Deleted incident '${incident.title}'")
+        }
+    }
+
+    fun deleteMaintenanceWindow(window: MaintenanceWindowEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteMaintenanceWindow(window)
+            showToast("Deleted maintenance window")
+        }
+    }
+
+    fun deleteDeployment(deployment: DeploymentEntity) {
+        if (!requirePermission(ApexPermission.INFRA_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteDeployment(deployment)
+            showToast("Deleted deployment ${deployment.versionTag}")
+        }
+    }
+
+    fun deleteKnowledgeArticle(article: KnowledgeArticleEntity) {
+        if (!requirePermission(ApexPermission.KNOWLEDGE_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteKnowledgeArticle(article)
+            showToast("Deleted article '${article.title}'")
+        }
+    }
+
+    fun deleteCampaign(campaign: MarketingCampaignEntity) {
+        if (!requirePermission(ApexPermission.MARKETING_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteCampaign(campaign)
+            showToast("Deleted campaign '${campaign.name}'")
+        }
+    }
+
+    fun deleteContentPost(post: ContentPostEntity) {
+        if (!requirePermission(ApexPermission.MARKETING_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteContentPost(post)
+            showToast("Deleted content post '${post.title}'")
+        }
+    }
+
+    fun deletePortfolioItem(item: PortfolioCaseStudyEntity) {
+        if (!requirePermission(ApexPermission.MARKETING_MANAGE)) return
+        viewModelScope.launch {
+            repo.deletePortfolioItem(item)
+            showToast("Deleted case study '${item.projectName}'")
+        }
+    }
+
+    fun deleteAutomation(workflow: AutomationWorkflowEntity) {
+        if (!requirePermission(ApexPermission.SETTINGS_MANAGE)) return
+        viewModelScope.launch {
+            repo.deleteAutomation(workflow)
+            showToast("Deleted automation '${workflow.name}'")
+        }
+    }
+
+    fun deleteSupportTicket(ticket: SupportTicketEntity) {
+        if (!requirePermission(ApexPermission.CRM_WRITE)) return
+        viewModelScope.launch {
+            repo.deleteSupportTicket(ticket)
+            showToast("Deleted ticket ${ticket.ticketNumber}")
+        }
+    }
 }
 
 private data class CrmBundle(
@@ -1933,12 +2703,22 @@ private data class ProjectBundle(
     val testCases: List<TestCaseEntity> = emptyList()
 )
 
+private data class InvoiceStudioBundle(
+    val lineItems: List<InvoiceLineItemEntity> = emptyList(),
+    val charges: List<InvoiceAdditionalChargeEntity> = emptyList(),
+    val meta: List<InvoiceStudioMetaEntity> = emptyList(),
+    val bankAccounts: List<CompanyBankAccountEntity> = emptyList(),
+    val creditDebitNotes: List<CreditDebitNoteEntity> = emptyList(),
+    val recurringInvoices: List<RecurringInvoiceEntity> = emptyList()
+)
+
 private data class FinanceBundle(
     val invoices: List<InvoiceEntity> = emptyList(),
     val payments: List<PaymentEntity> = emptyList(),
     val expenses: List<ExpenseEntity> = emptyList(),
     val renewals: List<RenewalEntity> = emptyList(),
-    val vendors: List<VendorEntity> = emptyList()
+    val vendors: List<VendorEntity> = emptyList(),
+    val studio: InvoiceStudioBundle = InvoiceStudioBundle()
 )
 
 private data class OpsBundle(

@@ -42,6 +42,7 @@ fun CrmScreen(
     var showAddQuotation by remember { mutableStateOf(false) }
     var showAddContract by remember { mutableStateOf(false) }
     var showAddService by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val context = LocalContext.current
     val currency = state.activeCompany?.currency ?: "INR"
@@ -173,7 +174,8 @@ fun CrmScreen(
                                 Spacer(Modifier.height(6.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     TextButton(
                                         onClick = {
@@ -192,6 +194,15 @@ fun CrmScreen(
                                         Spacer(Modifier.width(4.dp))
                                         Text("Statement PDF")
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete client ${client.companyName}",
+                                        tag = "delete_client_${client.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Client", client.companyName) {
+                                                viewModel.deleteClient(client)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -279,6 +290,15 @@ fun CrmScreen(
                                     } else {
                                         ApexStatusChip("Converted", apexColors.success)
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete lead ${lead.name}",
+                                        tag = "delete_lead_${lead.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Lead", lead.name) {
+                                                viewModel.deleteLead(lead)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -319,7 +339,18 @@ fun CrmScreen(
                                             )
                                         }
                                     }
-                                    ApexStatusChip(fu.status, statusColorFor(fu.status))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(fu.status, statusColorFor(fu.status))
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete follow-up ${fu.title}",
+                                            tag = "delete_followup_${fu.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Follow-up", fu.title) {
+                                                    viewModel.deleteFollowUp(fu)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -421,6 +452,15 @@ fun CrmScreen(
                                             Text("Onboard")
                                         }
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete quotation ${q.quoteNumber}",
+                                        tag = "delete_quotation_${q.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Quotation", "${q.quoteNumber} (${q.title})") {
+                                                viewModel.deleteQuotation(q)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -526,6 +566,15 @@ fun CrmScreen(
                                             modifier = Modifier.testTag("complete_contract_${c.id}")
                                         ) { Text("Complete") }
                                     }
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete contract ${c.contractNumber}",
+                                        tag = "delete_contract_${c.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Contract", c.contractNumber) {
+                                                viewModel.deleteContract(c)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -564,7 +613,22 @@ fun CrmScreen(
                                 Spacer(Modifier.height(6.dp))
                                 Text(svc.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.height(4.dp))
-                                Text("SAC ${svc.sacCode} • GST ${svc.gstRatePercent}%", style = MaterialTheme.typography.labelSmall, color = apexColors.textMuted)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("SAC ${svc.sacCode} • GST ${svc.gstRatePercent}%", style = MaterialTheme.typography.labelSmall, color = apexColors.textMuted)
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete service ${svc.name}",
+                                        tag = "delete_service_${svc.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget("Service", svc.name) {
+                                                viewModel.deleteService(svc)
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -679,6 +743,8 @@ fun CrmScreen(
             dismissButton = { TextButton(onClick = { showAddService = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 
 @Composable
@@ -690,6 +756,7 @@ private fun Client360Workspace(
 ) {
     var showAddContact by remember { mutableStateOf(false) }
     var showAddComm by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     val currency = state.activeCompany?.currency ?: "INR"
     val masked = state.settings.maskFinancials
@@ -774,10 +841,19 @@ private fun Client360Workspace(
                                 Text("${contact.name} ${if (contact.designation.isNotBlank()) "• ${contact.designation}" else ""}", style = MaterialTheme.typography.titleSmall)
                                 Text(listOf(contact.email, contact.mobile).filter { it.isNotBlank() }.joinToString(" • "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (contact.isBilling) ApexStatusChip("Billing", apexColors.success)
                                 if (contact.isTechnical) ApexStatusChip("Tech", apexColors.cyanAccent)
                                 if (contact.isDecisionMaker) ApexStatusChip("Decision", apexColors.violetAccent)
+                                ApexDeleteIconButton(
+                                    contentDescription = "Delete contact ${contact.name}",
+                                    tag = "delete_contact_${contact.id}",
+                                    onClick = {
+                                        pendingDelete = PendingDeleteTarget("Contact", contact.name) {
+                                            viewModel.deleteClientContact(contact)
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
@@ -829,7 +905,18 @@ private fun Client360Workspace(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(entry.subject, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                    ApexStatusChip(entry.channel, apexColors.violetAccent)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        ApexStatusChip(entry.channel, apexColors.violetAccent)
+                                        ApexDeleteIconButton(
+                                            contentDescription = "Delete communication log ${entry.subject}",
+                                            tag = "delete_comm_${entry.id}",
+                                            onClick = {
+                                                pendingDelete = PendingDeleteTarget("Communication Log", entry.subject) {
+                                                    viewModel.deleteCommunicationLog(entry)
+                                                }
+                                            }
+                                        )
+                                    }
                                 }
                                 if (entry.summary.isNotBlank()) {
                                     Spacer(Modifier.height(2.dp))
@@ -869,6 +956,8 @@ private fun Client360Workspace(
             }
         }
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 
     if (showAddComm) {
         var channel by remember { mutableStateOf("Phone Call") }

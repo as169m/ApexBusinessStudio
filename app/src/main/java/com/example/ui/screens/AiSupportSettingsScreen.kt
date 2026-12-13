@@ -313,6 +313,7 @@ fun SupportDeskScreen(
 ) {
     var showAddTicket by remember { mutableStateOf(false) }
     var filterTab by remember { mutableIntStateOf(0) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
     val apexColors = LocalApexColors.current
     val nowMs = remember(state.supportTickets) { System.currentTimeMillis() }
 
@@ -408,9 +409,13 @@ fun SupportDeskScreen(
                             Spacer(Modifier.height(6.dp))
                             Text(tkt.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        if (tkt.status != "Resolved" && tkt.status != "Closed") {
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (tkt.status != "Resolved" && tkt.status != "Closed") {
                                 OutlinedButton(
                                     onClick = {
                                         onDraftAiReply(
@@ -433,6 +438,18 @@ fun SupportDeskScreen(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) { Text("Resolve") }
                             }
+                            Spacer(Modifier.weight(1f))
+                            ApexDeleteIconButton(
+                                contentDescription = "Delete ticket ${tkt.ticketNumber}",
+                                tag = "delete_ticket_${tkt.id}",
+                                onClick = {
+                                    pendingDelete = PendingDeleteTarget(
+                                        section = "Support Ticket",
+                                        label = "${tkt.ticketNumber} • ${tkt.subject}",
+                                        onConfirm = { viewModel.deleteSupportTicket(tkt) }
+                                    )
+                                }
+                            )
                         }
                     }
                 }
@@ -479,6 +496,8 @@ fun SupportDeskScreen(
             dismissButton = { TextButton(onClick = { showAddTicket = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 
 @Composable
@@ -964,6 +983,7 @@ fun SettingsScreen(
     val apexColors = LocalApexColors.current
     var showAddCompany by remember { mutableStateOf(false) }
     var showEditCompany by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
     var apiUrl by remember(state.settings.backendApiUrl) { mutableStateOf(state.settings.backendApiUrl) }
     var pendingBackupJson by remember { mutableStateOf<String?>(null) }
 
@@ -1049,10 +1069,29 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            if (active) {
-                                ApexStatusChip("Active", apexColors.success)
-                            } else {
-                                OutlinedButton(onClick = { viewModel.switchCompany(comp.id) }) { Text("Switch") }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (active) {
+                                    ApexStatusChip("Active", apexColors.success)
+                                } else {
+                                    OutlinedButton(onClick = { viewModel.switchCompany(comp.id) }) { Text("Switch") }
+                                }
+                                if (state.companies.size > 1) {
+                                    ApexDeleteIconButton(
+                                        contentDescription = "Delete company ${comp.name}",
+                                        tag = "delete_company_${comp.id}",
+                                        onClick = {
+                                            pendingDelete = PendingDeleteTarget(
+                                                section = "Company Profile",
+                                                label = comp.name,
+                                                warning = "This archives the company profile and hides it from active workspaces.",
+                                                onConfirm = { viewModel.deleteCompany(comp) }
+                                            )
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -1246,4 +1285,6 @@ fun SettingsScreen(
             dismissButton = { TextButton(onClick = { showAddCompany = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }

@@ -15,10 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.ui.components.ApexDeleteConfirmDialog
+import com.example.ui.components.ApexDeleteIconButton
 import com.example.ui.components.ApexDropdownSelector
 import com.example.ui.components.ApexModuleTopBar
 import com.example.ui.components.ApexStatusChip
 import com.example.ui.components.ApexSurfaceCard
+import com.example.ui.components.PendingDeleteTarget
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalApexColors
 import com.example.viewmodel.ApexStudioUiState
@@ -32,6 +35,7 @@ fun AutomationScreen(
 ) {
     val apexColors = LocalApexColors.current
     var showAddRule by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<PendingDeleteTarget?>(null) }
 
     LaunchedEffect(state.activeCompany?.id) {
         viewModel.ensureDefaultAutomationsIfEmpty()
@@ -116,13 +120,30 @@ fun AutomationScreen(
                         color = apexColors.textMuted
                     )
                     Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = { viewModel.runAutomationCheck(wf) },
-                        modifier = Modifier.testTag("automation_run_${wf.triggerEvent}")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Run Live Rule Check")
+                        OutlinedButton(
+                            onClick = { viewModel.runAutomationCheck(wf) },
+                            modifier = Modifier.testTag("automation_run_${wf.triggerEvent}")
+                        ) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Run Live Rule Check")
+                        }
+                        ApexDeleteIconButton(
+                            contentDescription = "Delete automation rule ${wf.name}",
+                            tag = "delete_automation_${wf.id}",
+                            onClick = {
+                                pendingDelete = PendingDeleteTarget(
+                                    section = "Automation Rule",
+                                    label = wf.name,
+                                    onConfirm = { viewModel.deleteAutomation(wf) }
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -188,5 +209,7 @@ fun AutomationScreen(
             dismissButton = { TextButton(onClick = { showAddRule = false }) { Text("Cancel") } }
         )
     }
+
+    ApexDeleteConfirmDialog(target = pendingDelete, onDismiss = { pendingDelete = null })
 }
 

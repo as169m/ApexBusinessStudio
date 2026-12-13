@@ -714,4 +714,143 @@ data class PortfolioCaseStudyEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+// ============================================================================
+// INVOICE STUDIO ENTITIES (Room v4)
+// ============================================================================
+
+@Entity(
+    tableName = "invoice_line_items",
+    indices = [Index("companyId"), Index("invoiceId")]
+)
+data class InvoiceLineItemEntity(
+    @PrimaryKey val id: String = newUuid(),
+    val companyId: String,
+    val invoiceId: String,
+    val sortOrder: Int = 0,
+    val itemName: String,
+    val description: String = "",
+    val hsnSac: String = "998314",
+    val quantity: Double = 1.0,
+    val unit: String = "Nos",
+    val unitPricePaise: Long = 0L,
+    val discountMode: String = "PERCENT",
+    val discountValue: Double = 0.0,
+    val gstRatePercent: Int = 18,
+    val cessPercent: Double = 0.0,
+    val taxablePaise: Long = 0L,
+    val cgstPaise: Long = 0L,
+    val sgstPaise: Long = 0L,
+    val igstPaise: Long = 0L,
+    val cessPaise: Long = 0L,
+    val lineTotalPaise: Long = 0L
+)
+
+@Entity(
+    tableName = "invoice_additional_charges",
+    indices = [Index("companyId"), Index("invoiceId")]
+)
+data class InvoiceAdditionalChargeEntity(
+    @PrimaryKey val id: String = newUuid(),
+    val companyId: String,
+    val invoiceId: String,
+    val label: String,
+    val amountPaise: Long = 0L,
+    val gstRatePercent: Int = 0,
+    val taxPaise: Long = 0L,
+    val totalPaise: Long = 0L
+)
+
+@Entity(
+    tableName = "invoice_studio_meta",
+    indices = [Index("companyId")]
+)
+data class InvoiceStudioMetaEntity(
+    @PrimaryKey val invoiceId: String,
+    val companyId: String,
+    val templateId: String = "gst_professional",
+    val accentColorHex: String = "#2563EB",
+    val pageSize: String = "A4 Portrait",
+    val pricingMode: String = "EXCLUSIVE",
+    val placeOfSupply: String = "27 - Maharashtra",
+    val poNumber: String = "",
+    val referenceNumber: String = "",
+    val deliveryNote: String = "",
+    val salesperson: String = "",
+    val reverseCharge: Boolean = false,
+    val invoiceDiscountMode: String = "PERCENT",
+    val invoiceDiscountValue: Double = 0.0,
+    val autoRoundOff: Boolean = true,
+    val roundOffPaise: Long = 0L,
+    val termsAndConditions: String = "",
+    val bankAccountId: String? = null,
+    val watermark: String = "NONE",
+    val revisionCount: Int = 1,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "company_bank_accounts",
+    indices = [Index("companyId")]
+)
+data class CompanyBankAccountEntity(
+    @PrimaryKey val id: String = newUuid(),
+    val companyId: String,
+    val accountHolderName: String,
+    val bankName: String,
+    val branch: String = "",
+    val accountNumber: String,
+    val ifscCode: String = "",
+    val swiftCode: String = "",
+    val upiId: String = "",
+    val isDefault: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "credit_debit_notes",
+    indices = [Index("companyId"), Index("invoiceId"), Index("clientId")]
+)
+data class CreditDebitNoteEntity(
+    @PrimaryKey val id: String = newUuid(),
+    val companyId: String,
+    val invoiceId: String,
+    val clientId: String,
+    val noteType: String = "Credit Note", // Credit Note | Debit Note
+    val noteNumber: String,
+    val reason: String = "",
+    val subtotalPaise: Long = 0L,
+    val gstRatePercent: Int = 18,
+    val taxPaise: Long = 0L,
+    val totalPaise: Long = 0L,
+    val refundReference: String = "",
+    val status: String = "Issued", // Issued | Applied | Void
+    val issueDate: String,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "recurring_invoices",
+    indices = [Index("companyId"), Index("clientId")]
+)
+data class RecurringInvoiceEntity(
+    @PrimaryKey val id: String = newUuid(),
+    val companyId: String,
+    val clientId: String,
+    val title: String,
+    val frequency: String = "Monthly", // Weekly | Monthly | Quarterly | Half-Yearly | Yearly
+    val startDate: String,
+    val endDate: String = "",
+    val nextRunDate: String,
+    val amountPaise: Long = 0L,
+    val gstRatePercent: Int = 18,
+    val gstType: String = "CGST+SGST",
+    val templateId: String = "gst_professional",
+    val autoIssue: Boolean = false,
+    val status: String = "Active", // Active | Paused | Completed
+    val generatedCount: Int = 0,
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+
 

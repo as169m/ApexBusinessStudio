@@ -17,7 +17,9 @@ data class ApexSettingsState(
     val themeMode: ApexThemeMode = ApexThemeMode.DARK,
     val userRole: String = "Owner",
     val backendApiUrl: String = "",
-    val maskFinancials: Boolean = false
+    val maskFinancials: Boolean = false,
+    val defaultInvoiceTemplateId: String = "gst_professional",
+    val defaultInvoiceAccentHex: String = "#2563EB"
 )
 
 class ApexPreferences(private val context: Context) {
@@ -28,6 +30,8 @@ class ApexPreferences(private val context: Context) {
         val USER_ROLE = stringPreferencesKey("user_role")
         val BACKEND_API_URL = stringPreferencesKey("backend_api_url")
         val MASK_FINANCIALS = booleanPreferencesKey("mask_financials")
+        val DEFAULT_INVOICE_TEMPLATE = stringPreferencesKey("default_invoice_template")
+        val DEFAULT_INVOICE_ACCENT = stringPreferencesKey("default_invoice_accent")
     }
 
     val settingsFlow: Flow<ApexSettingsState> = context.apexDataStore.data.map { prefs ->
@@ -39,7 +43,9 @@ class ApexPreferences(private val context: Context) {
             themeMode = theme,
             userRole = prefs[Keys.USER_ROLE] ?: "Owner",
             backendApiUrl = prefs[Keys.BACKEND_API_URL] ?: "",
-            maskFinancials = prefs[Keys.MASK_FINANCIALS] ?: false
+            maskFinancials = prefs[Keys.MASK_FINANCIALS] ?: false,
+            defaultInvoiceTemplateId = prefs[Keys.DEFAULT_INVOICE_TEMPLATE] ?: "gst_professional",
+            defaultInvoiceAccentHex = prefs[Keys.DEFAULT_INVOICE_ACCENT] ?: "#2563EB"
         )
     }
 
@@ -70,5 +76,12 @@ class ApexPreferences(private val context: Context) {
 
     suspend fun setMaskFinancials(masked: Boolean) {
         context.apexDataStore.edit { it[Keys.MASK_FINANCIALS] = masked }
+    }
+
+    suspend fun setDefaultInvoiceTemplate(templateId: String, accentHex: String) {
+        context.apexDataStore.edit {
+            it[Keys.DEFAULT_INVOICE_TEMPLATE] = templateId
+            it[Keys.DEFAULT_INVOICE_ACCENT] = accentHex
+        }
     }
 }
